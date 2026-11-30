@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinical-analytical-service
+  namespace: amr-aide
+  labels:
+    app: clinical-analytical-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: clinical-analytical-service
+  template:
+    metadata:
+      labels:
+        app: clinical-analytical-service
+    spec:
+      containers:
+      - name: clinical
+        image: amr-aide-clinical-analytical-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8086
+          name: http
+        env:
+        - name: DB_URL
+          valueFrom:
+            configMapKeyRef:
+              name: amr-config
+              key: CLINICAL_DB_URL
+        envFrom:
+        - configMapRef:
+            name: amr-config
+        - secretRef:
+            name: amr-secrets
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /shared
+          readOnly: true
+        resources:
+          requests:
+            cpu: 200m
+            memory: 384Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8086
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8086
+          initialDelaySeconds: 25
+          periodSeconds: 15
+      volumes:
+      - name: shared-storage
+        persistentVolumeClaim:
+          claimName: amr-shared-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clinical-analytical-service
+  namespace: amr-aide
+spec:
+  selector:
+    app: clinical-analytical-service
+  ports:
+  - port: 8086
+    targetPort: 8086
+    name: http

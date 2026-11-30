@@ -1,0 +1,90 @@
+/* Vector Knowledge Store Management Styles */
+
+.vector-panel-card {
+  max-width: 1200px;
+  margin: 0 auto 2.5rem auto;
+}
+
+.vector-panel-header {
+  border-bottom: 1px solid rgba(80, 80, 129, 0.12);
+  padding-bottom: 1.25rem;
+}
+
+.vector-tab-content {
+  padding: 0.5rem 0;
+}
+
+.vector-table-row {
+  transition: background-color 0.15s ease-in-out;
+}
+
+.vector-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  text-align: center;
+  border: 2px dashed rgba(80, 80, 129, 0.25);
+  border-radius: 16px;
+  background-color: #fafafc;
+}
+
+.vector-result-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(80, 80, 129, 0.18) !important;
+  background: #ffffff !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.vector-result-card:hover {
+  box-shadow: 0 6px 18px rgba(80, 80, 129, 0.1);
+  border-color: #8686ac !important;
+}
+
+.vector-ingest-alert {
+  border-radius: 10px;
+}
+
+.vector-panel-card button.MuiButton-contained,
+.vector-panel-card button.MuiButton-contained span,
+.vector-panel-card button.MuiButton-contained svg {
+  color: #ffffff !important;
+}
+
+.vector-panel-card button.MuiButton-contained.Mui-disabled,
+.vector-panel-card button.MuiButton-contained.Mui-disabled span,
+.vector-panel-card button.MuiButton-contained.Mui-disabled svg {
+  color: #8686ac !important;
+}
+
+@media (max-width: 768px) {
+  .vector-panel-card {
+    padding: 1.25rem 1rem !important;
+    border-radius: 16px !important;
+    margin-bottom: 1.5rem;
+  }
+
+  .vector-panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .vector-panel-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .vector-panel-header p {
+    font-size: 0.9rem;
+  }
+
+  .vector-empty-state {
+    padding: 32px 12px;
+  }
+
+  .vector-tab-content {
+    padding: 0.25rem 0;
+  }
+}

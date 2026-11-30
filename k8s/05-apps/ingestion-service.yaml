@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestion-service
+  namespace: amr-aide
+  labels:
+    app: ingestion-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ingestion-service
+  template:
+    metadata:
+      labels:
+        app: ingestion-service
+    spec:
+      containers:
+      - name: ingestion
+        image: amr-aide-ingestion-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8089
+          name: http
+        env:
+        - name: DB_URL
+          valueFrom:
+            configMapKeyRef:
+              name: amr-config
+              key: INGESTION_DB_URL
+        envFrom:
+        - configMapRef:
+            name: amr-config
+        - secretRef:
+            name: amr-secrets
+        volumeMounts:
+        - name: shared-storage
+          mountPath: /shared
+        resources:
+          requests:
+            cpu: 200m
+            memory: 384Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8089
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8089
+          initialDelaySeconds: 25
+          periodSeconds: 15
+      volumes:
+      - name: shared-storage
+        persistentVolumeClaim:
+          claimName: amr-shared-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestion-service
+  namespace: amr-aide
+spec:
+  selector:
+    app: ingestion-service
+  ports:
+  - port: 8089
+    targetPort: 8089
+    name: http

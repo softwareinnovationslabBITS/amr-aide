@@ -1,0 +1,250 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: amr-shared-pv
+  labels:
+    type: local
+    amr-aide-storage: shared
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/shared"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: amr-shared-pvc
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: shared
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: iam-db-data-pv
+  labels:
+    amr-aide-storage: database
+    amr-aide-db: iam-db
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/postgres/iam"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: iam-db-data
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: database
+      amr-aide-db: iam-db
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: surveillance-analytics-db-data-pv
+  labels:
+    amr-aide-storage: database
+    amr-aide-db: surveillance-analytics-db
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/postgres/surveillance"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: surveillance-analytics-db-data
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: database
+      amr-aide-db: surveillance-analytics-db
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: clinical-analytics-db-data-pv
+  labels:
+    amr-aide-storage: database
+    amr-aide-db: clinical-analytics-db
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/postgres/clinical"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clinical-analytics-db-data
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: database
+      amr-aide-db: clinical-analytics-db
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: talk-to-data-db-data-pv
+  labels:
+    amr-aide-storage: database
+    amr-aide-db: talk-to-data-db
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/postgres/talk-to-data"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talk-to-data-db-data
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: database
+      amr-aide-db: talk-to-data-db
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ingestion-db-data-pv
+  labels:
+    amr-aide-storage: database
+    amr-aide-db: ingestion-db
+spec:
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: amr-aide.local-storage
+          operator: In
+          values: ["true"]
+  hostPath:
+    path: "/var/lib/amr-aide/postgres/ingestion"
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ingestion-db-data
+  namespace: amr-aide
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      amr-aide-storage: database
+      amr-aide-db: ingestion-db
+  resources:
+    requests:
+      storage: 20Gi

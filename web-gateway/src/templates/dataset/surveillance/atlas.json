@@ -1,0 +1,28 @@
+{
+  "id": "atlas",
+  "name": "ATLAS",
+  "type": "SURVEILLANCE",
+  "config": {
+    "site": "ATLAS",
+    "layoutMode": "PAIRWISE_ADJACENT",
+    "antibioticStartIndex": 14,
+    "hasGeneticInformation": true,
+    "geneticStartIndex": 112,
+    "fieldMappings": {
+      "isolateId": "Isolate Id",
+      "study": "Study",
+      "species": "Species",
+      "family": "Family",
+      "country": "Country",
+      "state": "State",
+      "gender": "Gender",
+      "ageGroup": "Age Group",
+      "speciality": "Speciality",
+      "source": "Source",
+      "inOutPatient": "In / Out Patient",
+      "year": "Year",
+      "phenotype": "Phenotype"
+    }
+  }
+}
+

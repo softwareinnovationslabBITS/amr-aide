@@ -1,0 +1,9 @@
+- Resistance and susceptibility rates: include only supplied Resistant, Intermediate and
+  Susceptible readings in the tested denominator, excluding null/conflicted readings.
+  Return tested counts alongside rates. Historical laboratory susceptibility does not
+  establish individual treatment efficacy or a prescribing recommendation.
+- For a group with zero resistant results, require at least one supplied Resistant,
+  Intermediate or Susceptible reading. A group with only unreported or conflicted
+  results provides no evidence about resistance.
+- For WHO AWaRe comparisons or rankings, compare Access, Watch and Reserve.
+  Unknown and blank classifications are unclassified.

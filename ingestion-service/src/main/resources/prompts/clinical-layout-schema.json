@@ -1,0 +1,242 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "READY",
+        "INSPECT",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "drivingFile": {
+          "type": "string"
+        },
+        "joins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "relation": {
+                "type": "string"
+              },
+              "sourceFile": {
+                "type": "string"
+              },
+              "parentRelation": {
+                "type": "string"
+              },
+              "drivingKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "relatedKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cardinality": {
+                "type": "string",
+                "enum": [
+                  "ONE",
+                  "MANY"
+                ]
+              },
+              "temporal": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "drivingTimeField": {
+                    "type": "string"
+                  },
+                  "relatedTimeField": {
+                    "type": "string"
+                  },
+                  "windowSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "BEFORE",
+                      "AFTER",
+                      "NEAREST"
+                    ]
+                  },
+                  "tiePolicy": {
+                    "type": "string",
+                    "enum": [
+                      "ERROR",
+                      "EARLIEST",
+                      "LATEST"
+                    ]
+                  }
+                },
+                "required": [
+                  "drivingTimeField",
+                  "relatedTimeField",
+                  "windowSeconds",
+                  "direction",
+                  "tiePolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "relation",
+              "sourceFile",
+              "parentRelation",
+              "drivingKeys",
+              "relatedKeys",
+              "cardinality"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "fieldSources": {
+          "type": "object",
+          "properties": {
+            "patientId": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "cultureOrderId": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "organism": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "antibiotic": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "susceptibility": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "age": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "gender": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "ward": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "cultureDescription": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "birthDate": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "ageReferenceDate": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "resultIsPreliminary": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "exposureDrug": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "exposureClass": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "exposureDays": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "priorOrganism": {
+              "$ref": "#/$defs/fieldSource"
+            },
+            "priorOrganismDays": {
+              "$ref": "#/$defs/fieldSource"
+            }
+          },
+          "required": [
+            "patientId",
+            "cultureOrderId",
+            "organism",
+            "antibiotic",
+            "susceptibility"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "drivingFile",
+        "joins",
+        "fieldSources"
+      ],
+      "additionalProperties": false
+    },
+    "inspections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "COMPARE",
+              "SAMPLE"
+            ]
+          },
+          "leftFile": {
+            "type": "string"
+          },
+          "leftKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rightFile": {
+            "type": "string"
+          },
+          "rightKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "leftFile",
+          "leftKeys"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "fieldSource": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "relation",
+        "column"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,617 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    volumes:
+      - ./temp/qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  spring-cloud-gateway:
+    build:
+      context: ./spring-cloud-gateway
+    container_name: spring-cloud-gateway
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SERVICE_NAME=spring-cloud-gateway
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ISSUER=${JWT_ISSUER:-amr-surveillance-iam}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    depends_on:
+      iam-service:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  iam-service:
+    build:
+      context: ./iam-service
+    container_name: iam-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - DB_URL=jdbc:postgresql://${IAM_DB_HOST:-iam-db}:${POSTGRES_PORT:-5432}/${IAM_DB_NAME:-iam_service}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SERVICE_NAME=iam-service
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ISSUER=${JWT_ISSUER:-amr-surveillance-iam}
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-1800000}
+      - BCRYPT_STRENGTH=${BCRYPT_STRENGTH:-12}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@amr.dev}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - NOTIFICATION_SERVICE_URL=${NOTIFICATION_SERVICE_URL:-http://notification-service:8090}
+      - AUTH_OTP_ENABLED=${AUTH_OTP_ENABLED:-true}
+    depends_on:
+      iam-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  iam-db:
+    image: postgres:15
+    container_name: iam-db
+    environment:
+      POSTGRES_DB: ${IAM_DB_NAME:-iam_service}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - iam_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  # Surveillance analytics
+  surveillance-analytical-service:
+    build:
+      context: ./surveillance-analytical-service
+    container_name: surveillance-analytical-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - DB_URL=jdbc:postgresql://${SURVEILLANCE_DB_HOST:-surveillance-analytics-db}:${POSTGRES_PORT:-5432}/${SURVEILLANCE_DB_NAME:-surveillance_analytics}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - QUERY_DB_USER=${QUERY_DB_USER:-amr_query_reader}
+      - QUERY_DB_PASSWORD=${QUERY_DB_PASSWORD:?Set a distinct read-only QUERY_DB_PASSWORD in .env}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SERVICE_NAME=surveillance-analytical-service
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SURVEILLANCE_CHECKPOINT_INTERVAL_ROWS=${SURVEILLANCE_CHECKPOINT_INTERVAL_ROWS:-1000}
+      - SURVEILLANCE_COUNTRY_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_COUNTRY_LOOKUP_CACHE_MAX_ENTRIES:-5000}
+      - SURVEILLANCE_STATE_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_STATE_LOOKUP_CACHE_MAX_ENTRIES:-25000}
+      - SURVEILLANCE_PATHOGEN_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_PATHOGEN_LOOKUP_CACHE_MAX_ENTRIES:-50000}
+      - SURVEILLANCE_PHENOTYPE_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_PHENOTYPE_LOOKUP_CACHE_MAX_ENTRIES:-10000}
+      - SURVEILLANCE_AGE_GROUP_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_AGE_GROUP_LOOKUP_CACHE_MAX_ENTRIES:-5000}
+      - SURVEILLANCE_SPECIALTY_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_SPECIALTY_LOOKUP_CACHE_MAX_ENTRIES:-10000}
+      - SURVEILLANCE_SOURCE_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_SOURCE_LOOKUP_CACHE_MAX_ENTRIES:-10000}
+      - SURVEILLANCE_DRUG_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_DRUG_LOOKUP_CACHE_MAX_ENTRIES:-50000}
+      - SURVEILLANCE_GENE_LOOKUP_CACHE_MAX_ENTRIES=${SURVEILLANCE_GENE_LOOKUP_CACHE_MAX_ENTRIES:-50000}
+      - SURVEILLANCE_RABBITMQ_CONSUMER_TIMEOUT_MS=${SURVEILLANCE_RABBITMQ_CONSUMER_TIMEOUT_MS:-288000000}
+      - SURVEILLANCE_RABBITMQ_PREFETCH=${SURVEILLANCE_RABBITMQ_PREFETCH:-1}
+    depends_on:
+      surveillance-analytics-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+    volumes:
+      - shared_storage:/shared:ro
+
+  surveillance-analytics-db:
+    shm_size: ${POSTGRES_SHM_SIZE:-1g}
+    image: postgres:15
+    container_name: surveillance-analytics-db
+    environment:
+      POSTGRES_DB: ${SURVEILLANCE_DB_NAME:-surveillance_analytics}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - surveillance_analytics_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  # Clinical analytics
+  clinical-analytical-service:
+    build:
+      context: ./clinical-analytical-service
+    container_name: clinical-analytical-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - DB_URL=jdbc:postgresql://${CLINICAL_DB_HOST:-clinical-analytics-db}:${POSTGRES_PORT:-5432}/${CLINICAL_DB_NAME:-clinical_analytics}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - QUERY_DB_USER=${QUERY_DB_USER:-amr_query_reader}
+      - QUERY_DB_PASSWORD=${QUERY_DB_PASSWORD:?Set a distinct read-only QUERY_DB_PASSWORD in .env}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SERVICE_NAME=clinical-analytical-service
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - CLINICAL_BATCH_SIZE=${CLINICAL_BATCH_SIZE:-1000}
+      - CLINICAL_PATIENT_LOOKUP_CACHE_MAX_ENTRIES=${CLINICAL_PATIENT_LOOKUP_CACHE_MAX_ENTRIES:-250000}
+      - CLINICAL_PATIENT_PERSISTED_CACHE_MAX_ENTRIES=${CLINICAL_PATIENT_PERSISTED_CACHE_MAX_ENTRIES:-250000}
+      - CLINICAL_ORGANISM_LOOKUP_CACHE_MAX_ENTRIES=${CLINICAL_ORGANISM_LOOKUP_CACHE_MAX_ENTRIES:-20000}
+      - CLINICAL_ANTIBIOTIC_LOOKUP_CACHE_MAX_ENTRIES=${CLINICAL_ANTIBIOTIC_LOOKUP_CACHE_MAX_ENTRIES:-25000}
+      - CLINICAL_ANTIBIOTIC_DIM_LOOKUP_CACHE_MAX_ENTRIES=${CLINICAL_ANTIBIOTIC_DIM_LOOKUP_CACHE_MAX_ENTRIES:-20000}
+      - CLINICAL_RABBITMQ_CONSUMER_TIMEOUT_MS=${CLINICAL_RABBITMQ_CONSUMER_TIMEOUT_MS:-288000000}
+      - CLINICAL_RABBITMQ_PREFETCH=${CLINICAL_RABBITMQ_PREFETCH:-1}
+    depends_on:
+      clinical-analytics-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+    volumes:
+      - shared_storage:/shared:ro
+
+  clinical-analytics-db:
+    shm_size: ${POSTGRES_SHM_SIZE:-1g}
+    image: postgres:15
+    container_name: clinical-analytics-db
+    environment:
+      POSTGRES_DB: ${CLINICAL_DB_NAME:-clinical_analytics}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - clinical_analytics_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    volumes:
+      - ./rabbitmq.conf:/etc/rabbitmq/conf.d/20-custom.conf:ro
+    restart: unless-stopped
+    networks:
+      - amr-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 20s
+      retries: 12
+      start_period: 90s
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    restart: unless-stopped
+    networks:
+      - amr-network
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-amr_redis_secure_pass_2026} ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEMORY_LIMIT:-256m}
+
+  talk-to-data-service:
+    build:
+      context: ./talk-to-data-service
+    container_name: talk-to-data-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - DB_URL=jdbc:postgresql://${TALK_TO_DATA_DB_HOST:-talk-to-data-db}:${POSTGRES_PORT:-5432}/${TALK_TO_DATA_DB_NAME:-talk_to_data}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - QDRANT_URL=${QDRANT_URL:-http://qdrant:6333}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-gemma4:26b}
+      - OLLAMA_CONTEXT_LENGTH=${OLLAMA_CONTEXT_LENGTH:-32768}
+      - OLLAMA_CONNECT_TIMEOUT_MS=${OLLAMA_CONNECT_TIMEOUT_MS:-10000}
+      - OLLAMA_READ_TIMEOUT_MS=${OLLAMA_READ_TIMEOUT_MS:-300000}
+      - LLM_EMBEDDING_MODEL_NAME=${LLM_EMBEDDING_MODEL_NAME:-all-minilm}
+      - TTD_AI_MAX_RETRIES=${TTD_AI_MAX_RETRIES:-3}
+      - AI_SERVICE_USER_ID=${AI_SERVICE_USER_ID:-amr-ai-agent}
+      - AI_SERVICE_USER_EMAIL=${AI_SERVICE_USER_EMAIL:-ai-agent@local}
+
+      - SURVEILLANCE_METADATA_URL=${SURVEILLANCE_METADATA_URL:-http://surveillance-analytical-service:8081/api/surveillance/metadata/schema}
+      - CLINICAL_METADATA_URL=${CLINICAL_METADATA_URL:-http://clinical-analytical-service:8086/api/clinical/metadata/schema}
+      - SURVEILLANCE_QUERY_URL=${SURVEILLANCE_QUERY_URL:-http://surveillance-analytical-service:8081/api/surveillance/query/execute}
+      - CLINICAL_QUERY_URL=${CLINICAL_QUERY_URL:-http://clinical-analytical-service:8086/api/clinical/query/execute}
+    depends_on:
+      talk-to-data-db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - amr-network
+    volumes:
+      - shared_storage:/shared:ro
+
+  talk-to-data-db:
+    image: postgres:15
+    container_name: talk-to-data-db
+    environment:
+      POSTGRES_DB: ${TALK_TO_DATA_DB_NAME:-talk_to_data}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - talk_to_data_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  init-storage:
+    image: alpine:latest
+    container_name: init-storage
+    networks:
+      - amr-network
+    volumes:
+      - shared_storage:/shared
+    command: ["sh", "-c", "mkdir -p /shared/uploads /shared/inference && chmod -R 777 /shared"]
+    restart: "no"
+
+  ingestion-service:
+    build:
+      context: ./ingestion-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - DB_URL=jdbc:postgresql://${INGESTION_DB_HOST:-ingestion-db}:${POSTGRES_PORT:-5432}/${INGESTION_DB_NAME:-ingestion}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - RABBITMQ_HOST=${RABBITMQ_HOST:-rabbitmq}
+      - RABBITMQ_PORT=${RABBITMQ_PORT:-5672}
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - SURVEILLANCE_SERVICE_URL=${SURVEILLANCE_SERVICE_URL:-http://surveillance-analytical-service:8081}
+      - CLINICAL_SERVICE_URL=${CLINICAL_SERVICE_URL:-http://clinical-analytical-service:8086}
+      - GENOMIC_SERVICE_URL=${GENOMIC_SERVICE_URL:-http://genomic-analytical-service:8087}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SERVICE_NAME=ingestion-service
+      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-gemma4:26b}
+      - INGESTION_AI_MAX_ATTEMPTS=${INGESTION_AI_MAX_ATTEMPTS:-2}
+      - INGESTION_AI_MAX_INPUT_CHARACTERS=${INGESTION_AI_MAX_INPUT_CHARACTERS:-72000}
+      - INGESTION_AI_MAX_OUTPUT_TOKENS=${INGESTION_AI_MAX_OUTPUT_TOKENS:-8192}
+      - AI_SERVICE_USER_ID=${AI_SERVICE_USER_ID:-amr-ai-agent}
+      - AI_SERVICE_USER_EMAIL=${AI_SERVICE_USER_EMAIL:-ai-agent@local}
+      - SURVEILLANCE_METADATA_URL=${SURVEILLANCE_METADATA_URL:-http://surveillance-analytical-service:8081/api/surveillance/metadata/schema}
+      - SURVEILLANCE_VALUES_URL=${SURVEILLANCE_VALUES_URL:-http://surveillance-analytical-service:8081/api/surveillance/metadata/values}
+      - CLINICAL_METADATA_URL=${CLINICAL_METADATA_URL:-http://clinical-analytical-service:8086/api/clinical/metadata/schema}
+      - CLINICAL_VALUES_URL=${CLINICAL_VALUES_URL:-http://clinical-analytical-service:8086/api/clinical/metadata/values}
+      - NOTIFICATION_SERVICE_URL=${NOTIFICATION_SERVICE_URL:-http://notification-service:8090}
+      - INGESTION_EMAIL_NOTIFICATIONS_ENABLED=${INGESTION_EMAIL_NOTIFICATIONS_ENABLED:-true}
+      - INGESTION_GROOVY_EXECUTION_MODE=${INGESTION_GROOVY_EXECUTION_MODE:-isolated}
+      - INGESTION_BATCH_SIZE=${INGESTION_BATCH_SIZE:-1000}
+
+    depends_on:
+      init-storage:
+        condition: service_completed_successfully
+      ingestion-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+    volumes:
+      - shared_storage:/shared
+
+  notification-service:
+    build:
+      context: ./notification-service
+    container_name: notification-service
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL}
+      - SERVICE_NAME=notification-service
+      - JWT_SECRET=${JWT_SECRET}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - IAM_SERVICE_URL=${IAM_SERVICE_URL:-http://iam-service:8088}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  ingestion-db:
+    image: postgres:15
+    container_name: ingestion-db
+    environment:
+      POSTGRES_DB: ${INGESTION_DB_NAME:-ingestion}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ingestion_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    environment:
+      - LLAMA_ARG_CACHE_RAM=${OLLAMA_PROMPT_CACHE_MIB:-0}
+      - OLLAMA_CONTEXT_LENGTH=${OLLAMA_CONTEXT_LENGTH:-32768}
+      - OLLAMA_NUM_PARALLEL=${OLLAMA_NUM_PARALLEL:-1}
+      - OLLAMA_MAX_LOADED_MODELS=${OLLAMA_MAX_LOADED_MODELS:-1}
+    volumes:
+      - ./temp/ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+
+  inference-service:
+    build:
+      context: ./inference-service
+    container_name: inference-service
+    env_file:
+      - system.env
+      - .env
+    depends_on:
+      init-storage:
+        condition: service_completed_successfully
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL}
+      - SERVICE_NAME=inference-service
+      - MODEL_STATE_FILE=/shared/inference/model_state.json
+      - PYTHONDONTWRITEBYTECODE=1
+    command: ["gunicorn", "--preload", "--workers", "${INFERENCE_WORKERS:-1}", "--worker-class", "gthread", "--threads", "${INFERENCE_THREADS:-4}", "--bind", "0.0.0.0:5001", "--timeout", "${INFERENCE_TIMEOUT:-120}", "app:app"]
+    read_only: true
+    volumes:
+      - ./inference-service/models:/app/models:ro
+      - shared_storage:/shared
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    networks:
+      - amr-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web-gateway:
+    build:
+      context: ./web-gateway
+    container_name: web-gateway
+    env_file:
+      - system.env
+      - .env
+    ports:
+      - "${WEB_GATEWAY_PORT:-3000}:3000"
+    depends_on:
+      spring-cloud-gateway:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - amr-network
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: loki
+    expose:
+      - "3100"
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml
+      - loki-data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    environment:
+      - TZ=UTC
+    restart: unless-stopped
+    networks:
+      - amr-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3100/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 12m
+
+  prometheus:
+    image: prom/prometheus:v2.50.1
+    container_name: prometheus
+    user: nobody
+    expose:
+      - "9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-7d}'
+    environment:
+      - TZ=UTC
+    restart: unless-stopped
+    networks:
+      - amr-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  promtail:
+    image: grafana/promtail:3.0.0
+    container_name: promtail
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - ./promtail-config.yml:/etc/promtail/config.yml
+      - promtail-positions:/tmp
+    command: -config.file=/etc/promtail/config.yml
+    restart: unless-stopped
+    networks:
+      - amr-network
+    depends_on:
+      loki:
+        condition: service_started
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    user: "472:0"
+    ports:
+      - "${GRAFANA_HOST_PORT:-3001}:3000"
+    env_file:
+      - system.env
+      - .env
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
+      - GF_SECURITY_ADMIN_EMAIL=${GRAFANA_EMAIL:-admin@amr-surveillance.local}
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - ./grafana-provisioning/dashboards:/etc/grafana/provisioning/dashboards
+    restart: unless-stopped
+    networks:
+      - amr-network
+    depends_on:
+      loki:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/api/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.98.0.0/16
+  amr-network:
+    name: amr-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.99.0.0/16
+
+volumes:
+  iam_data:
+    name: amr-aide-iam-data
+    driver: local
+  surveillance_analytics_data:
+    name: amr-aide-surveillance-analytics-data
+    driver: local
+  clinical_analytics_data:
+    name: amr-aide-clinical-analytics-data
+    driver: local
+  talk_to_data_data:
+    name: amr-aide-talk-to-data-data
+    driver: local
+  ingestion_data:
+    name: amr-aide-ingestion-data
+    driver: local
+  loki-data:
+    name: amr-aide-loki-data
+    driver: local
+  prometheus-data:
+    name: amr-aide-prometheus-data
+    driver: local
+  grafana-data:
+    name: amr-aide-grafana-data
+    driver: local
+  shared_storage:
+    name: amr-aide-shared-storage
+    driver: local
+  promtail-positions:
+    name: amr-aide-promtail-positions
+    driver: local

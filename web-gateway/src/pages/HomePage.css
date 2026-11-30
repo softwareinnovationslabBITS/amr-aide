@@ -1,0 +1,146 @@
+.home-container {
+  min-height: calc(100vh - 70px);
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, #f5f5f9 0%, #e8e8f0 100%);
+}
+
+.home-content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.home-title {
+  text-align: center;
+  font-size: 2.8rem;
+  margin: 0 0 1rem 0;
+  color: #272757;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.home-subtitle {
+  text-align: center;
+  font-size: 1.15rem;
+  color: #505081;
+  margin-bottom: 3.5rem;
+  font-weight: 500;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin-top: 3rem;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.feature-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f8fc 100%);
+  border-radius: 20px;
+  padding: 3rem 1.5rem;
+  box-shadow: 0 4px 20px rgba(80, 80, 129, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+  min-height: 320px;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 40px rgba(80, 80, 129, 0.2);
+  border-color: #505081;
+  background: linear-gradient(135deg, #ffffff 0%, #f5f5fa 100%);
+}
+
+.feature-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #505081;
+}
+
+.feature-icon svg {
+  width: 80px;
+  height: 80px;
+  fill: #505081;
+}
+
+.feature-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.feature-card h2 {
+  margin: 0;
+  color: #272757;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.feature-card p {
+  margin: 0;
+  color: #505081;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+@media (max-width: 1200px) {
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .home-container {
+    padding: 2rem 1rem;
+    min-height: calc(100vh - 60px);
+  }
+
+  .home-title {
+    font-size: 2.2rem;
+  }
+
+  .home-subtitle {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .features-grid {
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    padding: 1.5rem;
+    min-height: auto;
+  }
+
+  .feature-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 1.75rem;
+  }
+
+  .feature-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .feature-card h2 {
+    font-size: 1.3rem;
+  }
+
+  .feature-card p {
+    font-size: 0.95rem;
+  }
+}

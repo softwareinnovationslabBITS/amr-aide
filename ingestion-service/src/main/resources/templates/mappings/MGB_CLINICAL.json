@@ -1,0 +1,169 @@
+{
+  "templateId": "MGB_CLINICAL",
+  "domain": "CLINICAL",
+  "displayName": "Mgb Clinical",
+  "description": "Dataset-specific mapping reviewed against the recorded mini source comparison.",
+  "fingerprint": "62c68dedcfd6bdfe89d6284be9133bf4a2211572d6153a65c1c062c81190570b",
+  "transformerCode": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def selected = record.get(\"selectedFields\")\n        if (selected == null) return []\n\n        def patientId = selected.get(\"patientId\")\n        def cultureOrderId = selected.get(\"cultureOrderId\")\n        def rawOrganism = selected.get(\"organism\")\n        def rawAntibiotic = selected.get(\"antibiotic\")\n        def rawSusceptibility = selected.get(\"susceptibility\")\n\n        def negCx = findVal(record, [\"cohort.neg_cx\"])\n        if (patientId == null || cultureOrderId == null || !rawOrganism || !rawAntibiotic || negCx == 'X') {\n            return []\n        }\n\n        def species = resolveSpecies(rawOrganism.toString(), referenceMaps.get(\"pathogens\"))\n        if (species == null) return []\n\n        def antibiotic = resolveDrug(rawAntibiotic.toString(), referenceMaps.get(\"drugs\"))\n        if (antibiotic == null) return []\n\n        def rawAge = findVal(record, [\"demographics.age\"])\n        def age = parseInteger(rawAge)\n        def ageGroup = mapToCanonicalClinicalAgeGroup(rawAge)\n\n        def rawGender = findVal(record, [\"demographics.gender\"])\n        def gender = parseGender(rawGender)\n\n        def cultureDescription = findVal(record, [\"cohort.culture_description\"])\n\n        def flags = decodeOneHotFlags(record.get(\"ward\"), \"hosp_ward_\")\n        def wardLabel = flags.size() == 1 && [\"IP\", \"OP\", \"ER\", \"ICU\"].contains(flags[0]) ? flags[0] : null\n\n        return [[\n            site: null,\n            cultureOrderId: cultureOrderId.toString(),\n            patientId: patientId.toString(),\n            organism: species,\n            species: species,\n            genus: resolveGenus(species, referenceMaps.get(\"pathogens\")),\n            family: resolveFamily(species, referenceMaps.get(\"pathogens\")),\n            antibiotic: antibiotic,\n            antibioticClass: null,\n            awareClassification: null,\n            susceptibility: parseSusceptibility(rawSusceptibility),\n            ward: wardLabel,\n            age: age,\n            ageGroup: ageGroup,\n            ageObservedAt: null,\n            gender: gender,\n            cultureDescription: cultureDescription?.toString(),\n            resistantTimeToCulture: null,\n            hadSameClassExposure: null,\n            minDaysSameClass: null,\n            hadDiffClassExposure: null,\n            minDaysDiffClass: null,\n            hadPriorSameOrganism: null,\n            minDaysPriorSameOrganism: null,\n            hadPriorDiffOrganism: null,\n            minDaysPriorDiffOrganism: null,\n            resultObservedAt: null,\n            resultIsPreliminary: findVal(record, [\"cohort.prelim_AST\"])?.toString()?.trim()?.toUpperCase() == \"X\"\n        ]]\n    }\n}\n",
+  "mappingPlan": {
+    "version": 1,
+    "sourceFingerprint": "62c68dedcfd6bdfe89d6284be9133bf4a2211572d6153a65c1c062c81190570b",
+    "drivingFile": "microbiology_cohort_deid_tj.csv",
+    "fieldSources": {
+      "patientId": {
+        "relation": "cohort",
+        "column": "anon_id"
+      },
+      "cultureOrderId": {
+        "relation": "cohort",
+        "column": "order_proc_id_coded"
+      },
+      "organism": {
+        "relation": "cohort",
+        "column": "organism"
+      },
+      "antibiotic": {
+        "relation": "cohort",
+        "column": "antibiotic"
+      },
+      "susceptibility": {
+        "relation": "cohort",
+        "column": "AST_pheno"
+      },
+      "age": {
+        "relation": "demographics",
+        "column": "age"
+      },
+      "gender": {
+        "relation": "demographics",
+        "column": "gender"
+      },
+      "cultureDescription": {
+        "relation": "cohort",
+        "column": "culture_description"
+      },
+      "exposureDrug": {
+        "relation": "prior_abx",
+        "column": "medication_name"
+      },
+      "exposureClass": {
+        "relation": "prior_abx",
+        "column": "drug_class"
+      },
+      "exposureDays": {
+        "relation": "prior_abx",
+        "column": "last_dose_to_culture"
+      },
+      "priorOrganism": {
+        "relation": "prior_org",
+        "column": "prior_org"
+      },
+      "priorOrganismDays": {
+        "relation": "prior_org",
+        "column": "prior_org_days_to_culture"
+      },
+      "resultIsPreliminary": {
+        "relation": "cohort",
+        "column": "prelim_AST"
+      }
+    },
+    "parserSettings": {},
+    "steps": [],
+    "joins": [
+      {
+        "relation": "demographics",
+        "sourceFile": "demographics_deid_tj.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "relatedKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "cardinality": "ONE",
+        "temporal": null
+      },
+      {
+        "relation": "ward",
+        "sourceFile": "ward_type_deid_tj.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "relatedKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "cardinality": "ONE",
+        "temporal": null
+      },
+      {
+        "relation": "prior_abx",
+        "sourceFile": "prior_abx_deid_tj.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "relatedKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "cardinality": "MANY",
+        "temporal": null
+      },
+      {
+        "relation": "prior_infection",
+        "sourceFile": "prior_micro_deid_tj.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "relatedKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "cardinality": "MANY",
+        "temporal": null
+      },
+      {
+        "relation": "prior_org",
+        "sourceFile": "prior_org_deid_tj.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "relatedKeys": [
+          "anon_id",
+          "pat_enc_csn_id_coded",
+          "order_proc_id_coded"
+        ],
+        "cardinality": "MANY",
+        "temporal": null
+      }
+    ],
+    "transformerScript": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def selected = record.get(\"selectedFields\")\n        if (selected == null) return []\n\n        def patientId = selected.get(\"patientId\")\n        def cultureOrderId = selected.get(\"cultureOrderId\")\n        def rawOrganism = selected.get(\"organism\")\n        def rawAntibiotic = selected.get(\"antibiotic\")\n        def rawSusceptibility = selected.get(\"susceptibility\")\n\n        def negCx = findVal(record, [\"cohort.neg_cx\"])\n        if (patientId == null || cultureOrderId == null || !rawOrganism || !rawAntibiotic || negCx == 'X') {\n            return []\n        }\n\n        def species = resolveSpecies(rawOrganism.toString(), referenceMaps.get(\"pathogens\"))\n        if (species == null) return []\n\n        def antibiotic = resolveDrug(rawAntibiotic.toString(), referenceMaps.get(\"drugs\"))\n        if (antibiotic == null) return []\n\n        def rawAge = findVal(record, [\"demographics.age\"])\n        def age = parseInteger(rawAge)\n        def ageGroup = mapToCanonicalClinicalAgeGroup(rawAge)\n\n        def rawGender = findVal(record, [\"demographics.gender\"])\n        def gender = parseGender(rawGender)\n\n        def cultureDescription = findVal(record, [\"cohort.culture_description\"])\n\n        def flags = decodeOneHotFlags(record.get(\"ward\"), \"hosp_ward_\")\n        def wardLabel = flags.size() == 1 && [\"IP\", \"OP\", \"ER\", \"ICU\"].contains(flags[0]) ? flags[0] : null\n\n        return [[\n            site: null,\n            cultureOrderId: cultureOrderId.toString(),\n            patientId: patientId.toString(),\n            organism: species,\n            species: species,\n            genus: resolveGenus(species, referenceMaps.get(\"pathogens\")),\n            family: resolveFamily(species, referenceMaps.get(\"pathogens\")),\n            antibiotic: antibiotic,\n            antibioticClass: null,\n            awareClassification: null,\n            susceptibility: parseSusceptibility(rawSusceptibility),\n            ward: wardLabel,\n            age: age,\n            ageGroup: ageGroup,\n            ageObservedAt: null,\n            gender: gender,\n            cultureDescription: cultureDescription?.toString(),\n            resistantTimeToCulture: null,\n            hadSameClassExposure: null,\n            minDaysSameClass: null,\n            hadDiffClassExposure: null,\n            minDaysDiffClass: null,\n            hadPriorSameOrganism: null,\n            minDaysPriorSameOrganism: null,\n            hadPriorDiffOrganism: null,\n            minDaysPriorDiffOrganism: null,\n            resultObservedAt: null,\n            resultIsPreliminary: findVal(record, [\"cohort.prelim_AST\"])?.toString()?.trim()?.toUpperCase() == \"X\"\n        ]]\n    }\n}\n",
+    "validation": {
+      "passed": true,
+      "summary": "Preview passed required canonical field checks",
+      "missingFields": [],
+      "unmatchedJoins": 0,
+      "rejectedRecords": 0
+    }
+  },
+  "isApproved": true
+}

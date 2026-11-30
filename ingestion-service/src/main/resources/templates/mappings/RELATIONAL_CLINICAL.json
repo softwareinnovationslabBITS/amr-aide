@@ -1,0 +1,111 @@
+{
+  "templateId": "RELATIONAL_CLINICAL",
+  "domain": "CLINICAL",
+  "displayName": "Relational Clinical",
+  "description": "Dataset-specific mapping reviewed against the recorded mini source comparison.",
+  "fingerprint": "d62581fb11e0ecfb92d419afb95069c2c6a66ce626514f71748334c407794d4a",
+  "transformerCode": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def selected = record.get(\"selectedFields\")\n        if (selected == null) return []\n\n        def patientId = selected.get(\"patientId\")\n        def cultureOrderId = selected.get(\"cultureOrderId\")\n        def rawOrganism = selected.get(\"organism\")\n        def rawAntibiotic = selected.get(\"antibiotic\")\n\n        if (patientId == null || cultureOrderId == null || rawOrganism == null || rawAntibiotic == null) {\n            return []\n        }\n\n        def organism = resolveSpecies(rawOrganism.toString(), referenceMaps.get(\"pathogens\"))\n        if (organism == null) return []\n\n        def antibiotic = resolveDrug(rawAntibiotic.toString(), referenceMaps.get(\"drugs\"))\n        if (antibiotic == null) return []\n\n        def rawSusceptibility = selected.get(\"susceptibility\")\n        def susceptibility = rawSusceptibility != null ? parseSusceptibility(rawSusceptibility) : null\n\n        def ward = null\n        def wardRecord = record.get(\"ward\")\n        if (wardRecord != null) {\n            def patientClass = wardRecord.get(\"patient_class\")\n            if (patientClass != null) {\n                def pc = patientClass.toString().toUpperCase()\n                if (pc.contains(\"INPATIENT\")) {\n                    ward = \"IP\"\n                } else if (pc.contains(\"OUTPATIENT\")) {\n                    ward = \"OP\"\n                } else if (pc.contains(\"EMERGENCY\")) {\n                    ward = \"ER\"\n                } else if (pc.contains(\"ICU\")) {\n                    ward = \"ICU\"\n                }\n            }\n        }\n\n        def rawGender = selected.get(\"gender\") ?: findVal(record, [\"demographics.gender\"])\n        def gender = rawGender != null ? parseGender(rawGender) : \"UNKNOWN\"\n\n        def rawAge = findVal(record, [\"demographics.age\", \"selectedFields.age\"])\n        def age = rawAge != null ? parseInteger(rawAge) : null\n\n        def ageGroup = rawAge != null ? mapToCanonicalClinicalAgeGroup(rawAge) : null\n\n        def cultureDescription = findVal(record, [\"orders.specimen_source\", \"selectedFields.cultureDescription\"])\n\n        def rawPreliminary = findVal(record, [\"cohort.is_preliminary\", \"selectedFields.resultIsPreliminary\"])\n        def resultIsPreliminary = rawPreliminary != null ? (rawPreliminary.toString() == \"1\" || rawPreliminary.toString() == \"true\") : false\n\n        return [[\n            site: null,\n            cultureOrderId: cultureOrderId.toString(),\n            patientId: patientId.toString(),\n            organism: organism.toString(),\n            species: organism.toString(),\n            genus: resolveGenus(organism, referenceMaps.get(\"pathogens\")),\n            family: resolveFamily(organism, referenceMaps.get(\"pathogens\")),\n            antibiotic: antibiotic.toString(),\n            antibioticClass: null,\n            awareClassification: null,\n            susceptibility: susceptibility,\n            ward: ward,\n            age: age,\n            ageGroup: ageGroup,\n            gender: gender,\n            cultureDescription: cultureDescription?.toString(),\n            resistantTimeToCulture: null,\n            hadSameClassExposure: null,\n            minDaysSameClass: null,\n            hadDiffClassExposure: null,\n            minDaysDiffClass: null,\n            hadPriorSameOrganism: null,\n            minDaysPriorSameOrganism: null,\n            hadPriorDiffOrganism: null,\n            minDaysPriorDiffOrganism: null,\n            resultIsPreliminary: resultIsPreliminary\n        ]]\n    }\n}\n",
+  "mappingPlan": {
+    "version": 1,
+    "sourceFingerprint": "d62581fb11e0ecfb92d419afb95069c2c6a66ce626514f71748334c407794d4a",
+    "drivingFile": "susceptibility_tests.csv",
+    "fieldSources": {
+      "patientId": {
+        "relation": "demographics",
+        "column": "patient_uid"
+      },
+      "cultureOrderId": {
+        "relation": "cohort",
+        "column": "order_uid"
+      },
+      "organism": {
+        "relation": "orders",
+        "column": "isolated_organism"
+      },
+      "antibiotic": {
+        "relation": "cohort",
+        "column": "antimicrobial_agent"
+      },
+      "susceptibility": {
+        "relation": "cohort",
+        "column": "sir_interpretation"
+      },
+      "birthDate": {
+        "relation": "demographics",
+        "column": "birth_date"
+      },
+      "ageReferenceDate": {
+        "relation": "orders",
+        "column": "order_dttm"
+      },
+      "resultIsPreliminary": {
+        "relation": "cohort",
+        "column": "is_preliminary"
+      },
+      "gender": {
+        "relation": "demographics",
+        "column": "gender"
+      },
+      "ward": {
+        "relation": "ward",
+        "column": "patient_class"
+      },
+      "cultureDescription": {
+        "relation": "orders",
+        "column": "specimen_source"
+      }
+    },
+    "parserSettings": {},
+    "steps": [],
+    "joins": [
+      {
+        "relation": "orders",
+        "sourceFile": "microbiology_orders.csv",
+        "parentRelation": "cohort",
+        "drivingKeys": [
+          "order_uid"
+        ],
+        "relatedKeys": [
+          "order_uid"
+        ],
+        "cardinality": "ONE",
+        "temporal": null
+      },
+      {
+        "relation": "ward",
+        "sourceFile": "encounters.csv",
+        "parentRelation": "orders",
+        "drivingKeys": [
+          "encounter_uid"
+        ],
+        "relatedKeys": [
+          "encounter_uid"
+        ],
+        "cardinality": "ONE",
+        "temporal": null
+      },
+      {
+        "relation": "demographics",
+        "sourceFile": "patients.csv",
+        "parentRelation": "ward",
+        "drivingKeys": [
+          "patient_uid"
+        ],
+        "relatedKeys": [
+          "patient_uid"
+        ],
+        "cardinality": "ONE",
+        "temporal": null
+      }
+    ],
+    "transformerScript": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def selected = record.get(\"selectedFields\")\n        if (selected == null) return []\n\n        def patientId = selected.get(\"patientId\")\n        def cultureOrderId = selected.get(\"cultureOrderId\")\n        def rawOrganism = selected.get(\"organism\")\n        def rawAntibiotic = selected.get(\"antibiotic\")\n\n        if (patientId == null || cultureOrderId == null || rawOrganism == null || rawAntibiotic == null) {\n            return []\n        }\n\n        def organism = resolveSpecies(rawOrganism.toString(), referenceMaps.get(\"pathogens\"))\n        if (organism == null) return []\n\n        def antibiotic = resolveDrug(rawAntibiotic.toString(), referenceMaps.get(\"drugs\"))\n        if (antibiotic == null) return []\n\n        def rawSusceptibility = selected.get(\"susceptibility\")\n        def susceptibility = rawSusceptibility != null ? parseSusceptibility(rawSusceptibility) : null\n\n        def ward = null\n        def wardRecord = record.get(\"ward\")\n        if (wardRecord != null) {\n            def patientClass = wardRecord.get(\"patient_class\")\n            if (patientClass != null) {\n                def pc = patientClass.toString().toUpperCase()\n                if (pc.contains(\"INPATIENT\")) {\n                    ward = \"IP\"\n                } else if (pc.contains(\"OUTPATIENT\")) {\n                    ward = \"OP\"\n                } else if (pc.contains(\"EMERGENCY\")) {\n                    ward = \"ER\"\n                } else if (pc.contains(\"ICU\")) {\n                    ward = \"ICU\"\n                }\n            }\n        }\n\n        def rawGender = selected.get(\"gender\") ?: findVal(record, [\"demographics.gender\"])\n        def gender = rawGender != null ? parseGender(rawGender) : \"UNKNOWN\"\n\n        def rawAge = findVal(record, [\"demographics.age\", \"selectedFields.age\"])\n        def age = rawAge != null ? parseInteger(rawAge) : null\n\n        def ageGroup = rawAge != null ? mapToCanonicalClinicalAgeGroup(rawAge) : null\n\n        def cultureDescription = findVal(record, [\"orders.specimen_source\", \"selectedFields.cultureDescription\"])\n\n        def rawPreliminary = findVal(record, [\"cohort.is_preliminary\", \"selectedFields.resultIsPreliminary\"])\n        def resultIsPreliminary = rawPreliminary != null ? (rawPreliminary.toString() == \"1\" || rawPreliminary.toString() == \"true\") : false\n\n        return [[\n            site: null,\n            cultureOrderId: cultureOrderId.toString(),\n            patientId: patientId.toString(),\n            organism: organism.toString(),\n            species: organism.toString(),\n            genus: resolveGenus(organism, referenceMaps.get(\"pathogens\")),\n            family: resolveFamily(organism, referenceMaps.get(\"pathogens\")),\n            antibiotic: antibiotic.toString(),\n            antibioticClass: null,\n            awareClassification: null,\n            susceptibility: susceptibility,\n            ward: ward,\n            age: age,\n            ageGroup: ageGroup,\n            gender: gender,\n            cultureDescription: cultureDescription?.toString(),\n            resistantTimeToCulture: null,\n            hadSameClassExposure: null,\n            minDaysSameClass: null,\n            hadDiffClassExposure: null,\n            minDaysDiffClass: null,\n            hadPriorSameOrganism: null,\n            minDaysPriorSameOrganism: null,\n            hadPriorDiffOrganism: null,\n            minDaysPriorDiffOrganism: null,\n            resultIsPreliminary: resultIsPreliminary\n        ]]\n    }\n}\n",
+    "validation": {
+      "passed": true,
+      "summary": "Preview passed required canonical field checks",
+      "missingFields": [],
+      "unmatchedJoins": 0,
+      "rejectedRecords": 0
+    }
+  },
+  "isApproved": true
+}

@@ -1,0 +1,31 @@
+{
+  "templateId": "GSK_SOAR_SURVEILLANCE",
+  "domain": "SURVEILLANCE",
+  "displayName": "Gsk Soar Surveillance",
+  "description": "Dataset-specific mapping reviewed against the recorded mini source comparison.",
+  "fingerprint": "3acf50b2570b070ec3cc107c4721ceff2c180e5b840ccbdde44a1d194aa7c24a",
+  "transformerCode": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def rawIsolateId = findVal(record, [\"Isolate ID\"])\n        def rawSpecies = findVal(record, [\"Species\"])\n        def rawCountry = findVal(record, [\"Country\"])\n        def rawYearVal = findVal(record, [\"Year\"])\n\n        if (!rawIsolateId || !rawSpecies || !rawCountry) {\n            return []\n        }\n\n        def pathogenMap = referenceMaps.get(\"pathogens\")\n        def canonicalSpecies = resolveSpecies(rawSpecies, pathogenMap)\n\n        if (!canonicalSpecies) {\n            return []\n        }\n\n        def year = extractYear(rawYearVal)\n        if (year == null || year < 1900 || year > 2100) {\n            return []\n        }\n\n        def genus = resolveGenus(canonicalSpecies, pathogenMap)\n        def family = resolveFamily(canonicalSpecies, pathogenMap)\n\n        def rawAge = findVal(record, [\"Age\"])\n        def ageGroup = mapToCanonicalAgeGroup(rawAge)\n\n        def rawGender = findVal(record, [\"Gender\"])\n        def gender = parseGender(rawGender)\n\n        def rawSource = findVal(record, [\"Source\"])\n\n        def drugMap = referenceMaps.get(\"drugs\")\n        def results = unpivotAntibiotics(record, drugMap)\n\n        if (results) {\n            results = results.findAll { it.interpretation != null }\n        }\n\n        def geneMap = referenceMaps.get(\"genes\")\n        def genes = extractGenes(record, geneMap)\n\n        return [[\n            isolateId: rawIsolateId.toString(),\n            species: canonicalSpecies.toString(),\n            genus: genus?.toString(),\n            family: family?.toString(),\n            country: rawCountry?.toString(),\n            state: findVal(record, [\"state\"])?.toString(),\n            gender: gender,\n            age: parseInteger(rawAge),\n            ageGroup: ageGroup,\n            year: year,\n            specialty: findVal(record, [\"specialty\"])?.toString(),\n            source: rawSource?.toString(),\n            patientType: parsePatientType(findVal(record, [\"patientType\"])),\n            phenotype: findVal(record, [\"phenotype\"])?.toString(),\n            study: findVal(record, [\"study\"])?.toString(),\n            results: results ?: [],\n            genes: genes ?: []\n        ]]\n    }\n}\n",
+  "mappingPlan": {
+    "version": 1,
+    "sourceFingerprint": "3acf50b2570b070ec3cc107c4721ceff2c180e5b840ccbdde44a1d194aa7c24a",
+    "drivingFile": null,
+    "fieldSources": {},
+    "parserSettings": {
+      "headerRow": 1,
+      "trim": true,
+      "skipEmptyLines": true,
+      "delimiter": ","
+    },
+    "steps": [],
+    "joins": [],
+    "transformerScript": "class DynamicIngestionTransformer extends BaseDataTransformer {\n    @Override\n    List<Map<String, Object>> transform(Map<String, Object> record, Map<String, Object> referenceMaps) {\n        def rawIsolateId = findVal(record, [\"Isolate ID\"])\n        def rawSpecies = findVal(record, [\"Species\"])\n        def rawCountry = findVal(record, [\"Country\"])\n        def rawYearVal = findVal(record, [\"Year\"])\n\n        if (!rawIsolateId || !rawSpecies || !rawCountry) {\n            return []\n        }\n\n        def pathogenMap = referenceMaps.get(\"pathogens\")\n        def canonicalSpecies = resolveSpecies(rawSpecies, pathogenMap)\n\n        if (!canonicalSpecies) {\n            return []\n        }\n\n        def year = extractYear(rawYearVal)\n        if (year == null || year < 1900 || year > 2100) {\n            return []\n        }\n\n        def genus = resolveGenus(canonicalSpecies, pathogenMap)\n        def family = resolveFamily(canonicalSpecies, pathogenMap)\n\n        def rawAge = findVal(record, [\"Age\"])\n        def ageGroup = mapToCanonicalAgeGroup(rawAge)\n\n        def rawGender = findVal(record, [\"Gender\"])\n        def gender = parseGender(rawGender)\n\n        def rawSource = findVal(record, [\"Source\"])\n\n        def drugMap = referenceMaps.get(\"drugs\")\n        def results = unpivotAntibiotics(record, drugMap)\n\n        if (results) {\n            results = results.findAll { it.interpretation != null }\n        }\n\n        def geneMap = referenceMaps.get(\"genes\")\n        def genes = extractGenes(record, geneMap)\n\n        return [[\n            isolateId: rawIsolateId.toString(),\n            species: canonicalSpecies.toString(),\n            genus: genus?.toString(),\n            family: family?.toString(),\n            country: rawCountry?.toString(),\n            state: findVal(record, [\"state\"])?.toString(),\n            gender: gender,\n            age: parseInteger(rawAge),\n            ageGroup: ageGroup,\n            year: year,\n            specialty: findVal(record, [\"specialty\"])?.toString(),\n            source: rawSource?.toString(),\n            patientType: parsePatientType(findVal(record, [\"patientType\"])),\n            phenotype: findVal(record, [\"phenotype\"])?.toString(),\n            study: findVal(record, [\"study\"])?.toString(),\n            results: results ?: [],\n            genes: genes ?: []\n        ]]\n    }\n}\n",
+    "validation": {
+      "passed": true,
+      "summary": "Preview passed required canonical field checks",
+      "missingFields": [],
+      "unmatchedJoins": 0,
+      "rejectedRecords": 0
+    }
+  },
+  "isApproved": true
+}

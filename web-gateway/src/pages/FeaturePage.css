@@ -1,0 +1,40 @@
+.feature-page {
+  min-height: calc(100vh - 60px);
+  padding: 2rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.feature-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 12px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.feature-content h1 {
+  margin: 0 0 0.5rem 0;
+  color: #1e3c72;
+  font-size: 2rem;
+}
+
+.feature-description {
+  color: #666;
+  font-size: 1.1rem;
+  margin: 0 0 2rem 0;
+}
+
+.placeholder {
+  padding: 3rem;
+  background: #f8f9fa;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  text-align: center;
+  color: #666;
+}
+
+.placeholder p {
+  margin: 0;
+  font-size: 1rem;
+}

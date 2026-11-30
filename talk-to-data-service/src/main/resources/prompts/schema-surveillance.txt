@@ -1,0 +1,11 @@
+- Surveillance record grain: isolate is one isolate; antibiotic_result is one antibiotic reading.
+  Join antibiotic_result to isolate on BOTH isolate_id and year. Count isolates separately
+  from antibiotic readings; a join expands an isolate into multiple results.
+  COUNT(*) on antibiotic_result counts test results. COUNT(DISTINCT isolate_id)
+  counts isolates, not test results. Use the grain requested by the user.
+- drug.name identifies an individual drug; drug.drug_class identifies its antibiotic class.
+  For a class-level question, inspect drug.drug_class and filter that column, never drug.name.
+  Do not reconstruct class membership from remembered drug names or substring matches.
+- antibiotic_result.interpretation uses RESISTANT, INTERMEDIATE and SUSCEPTIBLE for tested
+  readings. Rate queries must filter interpretation IN ('RESISTANT','INTERMEDIATE','SUSCEPTIBLE')
+  before aggregation; resistance counts RESISTANT only.

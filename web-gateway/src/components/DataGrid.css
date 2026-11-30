@@ -1,0 +1,253 @@
+/* Grid Wrappers: outer card shells used by page components */
+
+.user-management-grid-wrapper,
+.upload-grid-wrapper {
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(80, 80, 129, 0.1);
+  margin-top: 2rem;
+  border: 1px solid rgba(80, 80, 129, 0.08);
+}
+
+/* Core Container and MUI Paper reset */
+
+.data-grid-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Force MUI Paper invisible so our wrapper controls the card look */
+.data-grid-paper {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow-x: auto;
+}
+
+/* Table */
+
+.data-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Header */
+
+.data-grid-table thead tr {
+  background: #f3f4ff;
+}
+
+.data-grid-header-cell {
+  padding: 13px 20px !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #6768a8 !important;
+  border-bottom: 1.5px solid #e3e5f8 !important;
+  white-space: nowrap;
+  background: transparent !important;
+}
+
+.data-grid-actions-header {
+  min-width: 200px;
+  width: 200px;
+}
+
+/* Body rows */
+
+.data-grid-row {
+  transition: background 0.14s ease;
+}
+
+.data-grid-row:nth-child(even) {
+  background: #fafbff;
+}
+
+.data-grid-row:hover {
+  background: #eef0ff !important;
+}
+
+/* Remove bottom border from last row */
+.data-grid-row:last-child .data-grid-cell,
+.data-grid-row:last-child .data-grid-actions-cell {
+  border-bottom: none !important;
+}
+
+.data-grid-cell {
+  padding: 13px 20px !important;
+  font-size: 0.88rem !important;
+  color: #44466a !important;
+  border-bottom: 1px solid #eef0fa !important;
+  vertical-align: middle !important;
+}
+
+/* Actions Column */
+
+.data-grid-actions-cell {
+  padding: 9px 20px !important;
+  border-bottom: 1px solid #eef0fa !important;
+  vertical-align: middle !important;
+  background: transparent !important;
+}
+
+.data-grid-action-wrapper {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.data-grid-action-icon {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+  background: rgba(80, 80, 129, 0.07) !important;
+  transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+.data-grid-action-icon:hover:not(:disabled) {
+  background: rgba(80, 80, 129, 0.15) !important;
+  transform: translateY(-1px);
+}
+
+.data-grid-action-button {
+  font-size: 0.77rem !important;
+  padding: 6px 14px !important;
+  text-transform: none !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  letter-spacing: 0.2px !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  box-shadow: none !important;
+}
+
+.data-grid-action-button:hover {
+  transform: translateY(-1px);
+}
+
+/* Empty / Loading States */
+
+.data-grid-loading,
+.data-grid-empty {
+  padding: 22px 24px !important;
+  color: #9898bf !important;
+  font-size: 0.93rem !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Status Chips: shared across grid and upload pages */
+
+.status-chip,
+.upload-status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-chip-queued {
+  background: rgba(123, 75, 230, 0.1);
+  color: #5a22b8;
+  border: 1px solid rgba(123, 75, 230, 0.28);
+}
+
+.status-chip-running {
+  background: rgba(15, 157, 88, 0.1);
+  color: #0a7a44;
+  border: 1px solid rgba(15, 157, 88, 0.28);
+}
+
+.status-chip-unzipping {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+}
+
+.status-chip-paused {
+  background: rgba(245, 158, 11, 0.12);
+  color: #8a4b07;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-chip-processed,
+.status-chip-completed {
+  background: rgba(27, 108, 232, 0.1);
+  color: #1252a8;
+  border: 1px solid rgba(27, 108, 232, 0.28);
+}
+
+.status-chip-failed {
+  background: rgba(220, 38, 38, 0.08);
+  color: #b01c1c;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.status-chip-cancelled {
+  background: rgba(100, 116, 139, 0.1);
+  color: #475569;
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.status-chip-deleted {
+  background: rgba(55, 65, 81, 0.12);
+  color: #1f2937;
+  border: 1px solid rgba(55, 65, 81, 0.3);
+}
+
+.status-chip-validating {
+  background: rgba(249, 115, 22, 0.1);
+  color: #b85508;
+  border: 1px solid rgba(249, 115, 22, 0.28);
+}
+
+.status-chip-valid {
+  background: rgba(22, 163, 74, 0.1);
+  color: #145e2f;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+
+.status-chip-invalid {
+  background: rgba(220, 38, 38, 0.08);
+  color: #b01c1c;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.status-chip-active {
+  background: rgba(56, 187, 148, 0.1);
+  color: #14634c;
+  border: 1px solid rgba(56, 187, 148, 0.28);
+}
+
+.status-chip-inactive {
+  background: rgba(234, 179, 8, 0.1);
+  color: #6b4c05;
+  border: 1px solid rgba(234, 179, 8, 0.28);
+}
+
+/* Role Chip */
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #505081 0%, #3a3a5f 100%);
+  color: white;
+}

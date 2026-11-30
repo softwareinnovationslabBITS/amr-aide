@@ -1,0 +1,135 @@
+@media (max-width: 1024px) {
+  .login-container {
+    grid-template-columns: 1.5fr 1fr;
+  }
+
+  .aide-title {
+    font-size: 2rem;
+  }
+
+  .aide-description {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .login-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+
+  .login-panel-left {
+    display: flex;
+    min-height: auto;
+    padding: 1.5rem 1rem 1rem;
+    justify-content: center;
+  }
+
+  .login-panel-left::before {
+    opacity: 0.8;
+  }
+
+  .logo-container {
+    margin-bottom: 0.75rem;
+  }
+
+  .main-logo {
+    width: 84px;
+    height: 84px;
+  }
+
+  .center-content {
+    padding: 0.5rem 0;
+  }
+
+  .aide-title {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .aide-description {
+    font-size: 0.9rem;
+    max-width: 100%;
+  }
+
+  .college-section {
+    display: none;
+  }
+
+  .login-panel-right {
+    padding: 1rem;
+    align-items: flex-start;
+  }
+
+  .login-card {
+    padding: 1.5rem 1.25rem;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .login-heading {
+    font-size: 1.5rem;
+  }
+
+  .aide-title {
+    font-size: 1.75rem;
+  }
+
+  .form-group input {
+    padding: 0.75rem 0.875rem;
+    font-size: 16px;
+  }
+
+  .login-btn {
+    padding: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-panel-right {
+    padding: 0.75rem;
+  }
+
+  .login-card {
+    padding: 1.25rem 1rem;
+    margin: 0;
+    border-radius: 12px;
+    max-width: 100%;
+  }
+
+  .login-panel-left {
+    padding: 1.25rem 0.75rem 0.75rem;
+  }
+
+  .main-logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .login-heading {
+    font-size: 1.5rem;
+  }
+
+  .login-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+  }
+
+  .form-group input {
+    padding: 0.75rem;
+    font-size: 16px;
+  }
+
+  .login-form {
+    gap: 1.25rem;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "predictionType": "GENOMIC",
+  "description": "Whole Genome Sequencing prediction schema.",
+  "inputFields": {},
+  "outputClasses": []
+}

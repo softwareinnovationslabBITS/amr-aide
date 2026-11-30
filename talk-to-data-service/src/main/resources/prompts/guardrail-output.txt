@@ -1,0 +1,7 @@
+### Output JSON Schema (Respond with ONLY a single JSON object):
+{
+  "allowed": true,
+  "category": "ALLOWED_SURVEILLANCE_OR_KNOWLEDGE",
+  "reason": "Rationale for classification",
+  "rejection_message": null
+}

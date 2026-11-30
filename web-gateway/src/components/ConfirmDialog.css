@@ -1,0 +1,24 @@
+.confirm-dialog-paper {
+  min-width: min(92vw, 380px);
+}
+
+.confirm-dialog-title {
+  font-size: 1.12rem;
+}
+
+.confirm-dialog-content {
+  padding-top: 0.9rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+.confirm-dialog-message {
+  color: #47496a !important;
+  font-size: 0.98rem !important;
+  line-height: 1.6 !important;
+  white-space: pre-line;
+}
+
+.confirm-dialog-actions {
+  padding-top: 0.8rem !important;
+  padding-bottom: 1rem !important;
+}

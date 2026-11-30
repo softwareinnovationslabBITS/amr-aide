@@ -1,0 +1,19 @@
+- Clinical record grain: fact_amr is one antibiotic reading per
+  (job_id, patient_id, culture_order_id, organism_id, antibiotic_id).
+  job_id identifies the dataset. culture_order_id identifies a culture within a patient
+  and dataset; organism_id identifies the organism species, NOT the culture.
+  Count distinct cultures with COUNT(DISTINCT (job_id, patient_id, culture_order_id))
+  or COUNT(*) over a SELECT DISTINCT subquery. PostgreSQL COUNT accepts one expression.
+  Count patients separately from cultures and antibiotic readings.
+  Join dim_organism, dim_antibiotic and dim_patient using their corresponding IDs.
+- When counting how many antibiotics a culture resists, count DISTINCT antibiotic_id within
+  (job_id, patient_id, culture_order_id), across its organisms. Repeated readings of the same
+  drug do not constitute additional antibiotics.
+- dim_antibiotic.antibiotic_name identifies a drug; dim_antibiotic.antibiotic_class identifies
+  its class. Resolve class-level questions against antibiotic_class, not antibiotic_name.
+  Do not reconstruct class membership from remembered individual drugs.
+- fact_amr.susceptibility uses Resistant, Intermediate and Susceptible for tested readings.
+  Rate queries must filter susceptibility IN ('Resistant','Intermediate','Susceptible') before
+  aggregation; resistance counts Resistant only. Other values do not establish a tested result.
+- A culture-level query must count one row per (job_id, patient_id, culture_order_id).
+  Use organism_id to filter observations as requested, then aggregate by the culture key without organism_id. Never group by culture_order_id alone or count per-organism groups as cultures.

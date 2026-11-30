@@ -1,0 +1,16 @@
+:root {
+  --deep-blue-primary: #505081;
+  --deep-blue-dark: #3a3a5f;
+  --deep-blue-darker: #272757;
+  --deep-blue-darkest: #2a2a4f;
+  --accent-purple: #8686AC;
+  --accent-purple-light: #a0a0c0;
+  --accent-purple-lighter: #c0c0d8;
+  --bg-light: #f5f5f9;
+  --bg-white: #ffffff;
+  --bg-overlay: rgba(255, 255, 255, 0.95);
+  --accent-blue: #007bff;
+  --text-white: #ffffff;
+  --text-primary: #505081;
+  --text-secondary: #272757;
+}

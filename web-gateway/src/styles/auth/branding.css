@@ -1,0 +1,72 @@
+.logo-container {
+  flex-shrink: 0;
+  margin-bottom: 1rem;
+}
+
+.main-logo {
+  width: 150px;
+  height: 150px;
+}
+
+.center-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.aide-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-white);
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.aide-description {
+  font-size: 1rem;
+  color: var(--accent-purple-lighter);
+  line-height: 1.6;
+  max-width: 320px;
+  margin: 0;
+}
+
+.college-section {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-college-logo {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.college-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.developed-by {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.college-name {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+}

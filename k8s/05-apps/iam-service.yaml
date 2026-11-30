@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iam-service
+  namespace: amr-aide
+  labels:
+    app: iam-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: iam-service
+  template:
+    metadata:
+      labels:
+        app: iam-service
+    spec:
+      containers:
+      - name: iam
+        image: amr-aide-iam-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8088
+          name: http
+        env:
+        - name: DB_URL
+          valueFrom:
+            configMapKeyRef:
+              name: amr-config
+              key: IAM_DB_URL
+        envFrom:
+        - configMapRef:
+            name: amr-config
+        - secretRef:
+            name: amr-secrets
+        resources:
+          requests:
+            cpu: 150m
+            memory: 256Mi
+          limits:
+            cpu: 600m
+            memory: 512Mi
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8088
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8088
+          initialDelaySeconds: 25
+          periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iam-service
+  namespace: amr-aide
+spec:
+  selector:
+    app: iam-service
+  ports:
+  - port: 8088
+    targetPort: 8088
+    name: http

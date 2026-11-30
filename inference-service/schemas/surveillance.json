@@ -1,0 +1,100 @@
+{
+  "predictionType": "SURVEILLANCE",
+  "description": "Antimicrobial Resistance prediction schema based on ATLAS surveillance data.",
+  "inputFields": {
+    "Species": [
+      "Acinetobacter baumannii", "Citrobacter amalonaticus", "Citrobacter braakii",
+      "Citrobacter farmeri", "Citrobacter freundii", "Citrobacter koseri",
+      "Citrobacter murliniae", "Citrobacter sedlakii", "Citrobacter spp",
+      "Clostridium perfringens", "Enterobacter agglomerans", "Enterobacter asburiae",
+      "Enterobacter bugandensis", "Enterobacter cloacae", "Enterobacter hormaechi",
+      "Enterobacter kobei", "Enterobacter ludwigii", "Enterobacter roggenkampii",
+      "Enterobacter spp", "Enterobacter xiangfangensis", "Enterobacter, non-speciated",
+      "Escherichia coli", "Escherichia spp", "Haemophilus influenzae",
+      "Haemophilus parainfluenzae", "Hafnia alvei", "Klebsiella aerogenes",
+      "Klebsiella oxytoca", "Klebsiella pneumoniae", "Klebsiella spp",
+      "Klebsiella variicola", "Klebsiella, non-speciated", "Kluyvera ascorbata",
+      "Morganella morganii", "Proteus hauseri", "Proteus mirabilis",
+      "Proteus penneri", "Proteus vulgaris", "Providencia alcalifaciens",
+      "Providencia rettgeri", "Providencia spp", "Providencia stuartii",
+      "Pseudomonas aeruginosa", "Raoultella ornithinolytica", "Raoultella planticola",
+      "Serratia liquefaciens", "Serratia marcescens", "Serratia spp",
+      "Serratia ureilytica", "Staphylococcus aureus"
+    ],
+    "Family": [
+      "Enterobacterales",
+      "Enterobacteriaceae",
+      "Gram Positive Anaerobes",
+      "Haemophilus spp",
+      "Non-Enterobacterales",
+      "Non-Enterobacteriaceae",
+      "Staphylococcus spp"
+    ],
+    "Country": [
+      "Argentina", "Australia", "Austria", "Belgium", "Brazil", "Bulgaria",
+      "Cameroon", "Canada", "Chile", "China", "Colombia", "Costa Rica",
+      "Croatia", "Czech Republic", "Denmark", "Dominican Republic", "Egypt",
+      "El Salvador", "Finland", "France", "Germany", "Greece", "Guatemala",
+      "Honduras", "Hong Kong", "Hungary", "India", "Ireland", "Israel",
+      "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kenya",
+      "Korea, South", "Kuwait", "Latvia", "Lebanon", "Lithuania", "Malaysia",
+      "Mauritius", "Mexico", "Morocco", "Namibia", "Netherlands", "New Zealand",
+      "Nicaragua", "Nigeria", "Norway", "Oman", "Pakistan", "Panama",
+      "Philippines", "Poland", "Portugal", "Puerto Rico", "Qatar", "Romania",
+      "Russia", "Saudi Arabia", "Serbia", "Singapore", "Slovak Republic",
+      "Slovenia", "South Africa", "Spain", "Sweden", "Switzerland", "Taiwan",
+      "Thailand", "Tunisia", "Turkey", "Ukraine", "United Kingdom",
+      "United States", "Venezuela", "Vietnam"
+    ],
+    "Gender": [
+      "Female", "Male"
+    ],
+    "Age Group": [
+      "0 to 2 Years", "3 to 12 Years", "13 to 18 Years",
+      "19 to 64 Years", "65 to 84 Years", "85 and Over", "Unknown"
+    ],
+    "Speciality": [
+      "Clinic / Office", "Emergency Room", "General Unspecified ICU",
+      "Medicine General", "Medicine ICU", "None Given",
+      "Nursing Home / Rehab", "Other", "Pediatric General", "Pediatric ICU",
+      "Surgery General", "Surgery ICU"
+    ],
+    "Source": [
+      "Abdominal Fluid", "Abscess", "Appendix", "Aspirate", "Bile", "Bladder",
+      "Blood", "Blood Vessels", "Bodily Fluids", "Bone", "Bone Marrow", "Brain",
+      "Bronchiole", "Bronchoalveolar lavage", "Bronchus", "Burn", "CNS: Other",
+      "CSF", "Carbuncle", "Catheters", "Cellulitis", "Cervix",
+      "Circulatory: Other", "Colon", "Decubitus", "Diverticulum", "Drains",
+      "Ear", "Endotracheal aspirate", "Esophagus", "Exudate", "Eye",
+      "Fallopian Tubes", "Feces/Stool", "Furuncle", "Gall Bladder",
+      "Gastric Abscess", "Genitourinary: Other", "HEENT: Other", "Hair",
+      "Head", "Heart", "Ileum", "Impetiginous lesions", "Instruments: Other",
+      "Integumentary (Skin Nail Hair)", "Intestinal: Other", "Kidney", "Liver",
+      "Lungs", "Lymph Nodes", "Lymphatic Fluid", "Mouth", "Muscle", "Nails",
+      "Nasopharyngeal Aspirate", "Nasotracheal Aspirate", "None Given", "Nose",
+      "Ovary", "Pancreas", "Paracentesis Fluid", "Penis", "Peripheral Nerves",
+      "Peritoneal Fluid", "Placenta", "Pleural Fluid", "Prostate", "Rectum",
+      "Respiratory: Other", "Respiratory: Sinuses", "Skeletal: Other", "Skin",
+      "Skin: Other", "Spinal Cord", "Spleen", "Sputum", "Stomach",
+      "Synovial Fluid", "Testis", "Thoracentesis Fluid", "Throat", "Thymus",
+      "Tissue Fluid", "Trachea", "Transtracheal Aspirate", "Ulcer", "Ureter",
+      "Urethra", "Urine", "Uterus", "Vagina", "Vas Deferens", "Wound"
+    ],
+    "Phenotype": [
+      "(BL Neg)", "(BL Pos)", "ESBL", "MRSA", "MSSA"
+    ],
+    "Antibiotic": [
+      "Amikacin", "Amoxycillin clavulanate", "Ampicillin",
+      "Ampicillin sulbactam", "Azithromycin", "Aztreonam", "Cefepime",
+      "Cefixime", "Cefpodoxime", "Ceftaroline", "Ceftazidime",
+      "Ceftazidime avibactam", "Ceftibuten", "Ceftolozane tazobactam",
+      "Ceftriaxone", "Ciprofloxacin", "Clindamycin", "Colistin", "Daptomycin",
+      "Doripenem", "Ertapenem", "Erythromycin", "Gentamicin", "Imipenem",
+      "Levofloxacin", "Linezolid", "Meropenem", "Meropenem vaborbactam",
+      "Metronidazole", "Minocycline", "Moxifloxacin", "Oxacillin", "Penicillin",
+      "Piperacillin tazobactam", "Teicoplanin", "Tigecycline",
+      "Trimethoprim sulfa", "Vancomycin"
+    ]
+  },
+  "outputClasses": ["Intermediate", "Resistant", "Susceptible"]
+}

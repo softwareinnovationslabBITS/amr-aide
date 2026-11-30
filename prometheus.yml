@@ -1,0 +1,88 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'amr-surveillance'
+    environment: 'production'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['prometheus:9090']
+
+  # Spring Cloud Gateway
+  - job_name: 'spring-cloud-gateway'
+    static_configs:
+      - targets: ['spring-cloud-gateway:8080']
+    metrics_path: '/actuator/prometheus'
+
+  # IAM Service
+  - job_name: 'iam-service'
+    static_configs:
+      - targets: ['iam-service:8088']
+    metrics_path: '/actuator/prometheus'
+
+  # Surveillance AMR Analytics Service
+  - job_name: 'surveillance-analytics'
+    static_configs:
+      - targets: ['surveillance-analytical-service:8081']
+    metrics_path: '/actuator/prometheus'
+
+  # Clinical AMR Analytics Service
+  - job_name: 'clinical-analytics'
+    static_configs:
+      - targets: ['clinical-analytical-service:8086']
+    metrics_path: '/actuator/prometheus'
+
+  # Talk to Data Service
+  - job_name: 'talk-to-data'
+    static_configs:
+      - targets: ['talk-to-data-service:8084']
+    metrics_path: '/actuator/prometheus'
+
+  # Ingestion Service
+  - job_name: 'ingestion-service'
+    static_configs:
+      - targets: ['ingestion-service:8089']
+    metrics_path: '/actuator/prometheus'
+
+  # Inference Service
+  - job_name: 'inference-service'
+    static_configs:
+      - targets: ['inference-service:5001']
+    metrics_path: '/metrics'
+
+  # Qdrant Vector Database
+  - job_name: 'qdrant'
+    static_configs:
+      - targets: ['qdrant:6333']
+    metrics_path: '/metrics'
+
+  # RabbitMQ Message Broker
+  - job_name: 'rabbitmq'
+    static_configs:
+      - targets: ['rabbitmq:15692']
+    metrics_path: '/metrics'
+
+  - job_name: 'rabbitmq-queues'
+    static_configs:
+      - targets: ['rabbitmq:15692']
+    metrics_path: '/metrics/per-object'
+
+  # Notification Service
+  - job_name: 'notification-service'
+    static_configs:
+      - targets: ['notification-service:8090']
+    metrics_path: '/actuator/prometheus'
+
+
+

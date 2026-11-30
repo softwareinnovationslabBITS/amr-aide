@@ -1,0 +1,60 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  log_level: info
+  grpc_server_max_recv_msg_size: 20971520
+  grpc_server_max_send_msg_size: 20971520
+
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+ingester:
+  chunk_idle_period: 3m
+  chunk_retain_period: 1m
+  wal:
+    enabled: true
+    dir: /loki/wal
+
+limits_config:
+  allow_structured_metadata: false
+  retention_period: 168h
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+schema_config:
+  configs:
+    - from: 2023-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+storage_config:
+  tsdb_shipper:
+    active_index_directory: /loki/index
+    cache_location: /loki/cache
+  filesystem:
+    directory: /loki/chunks
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+  compaction_interval: 10m
+
+frontend_worker:
+  grpc_client_config:
+    max_recv_msg_size: 20971520
+    max_send_msg_size: 20971520
+
+frontend:
+  grpc_client_config:
+    max_recv_msg_size: 20971520
+    max_send_msg_size: 20971520

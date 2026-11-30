@@ -1,0 +1,99 @@
+{
+  "description": "RabbitMQ Broker Queue Depths, Channel counts, and async job metrics",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Message Broker Job Processing Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rabbitmq_queue_messages_ready{queue=~\".+\"}",
+          "legendFormat": "{{queue}} ready",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rabbitmq_queue_messages_unacked{queue=~\".+\"}",
+          "legendFormat": "{{queue}} unacked",
+          "refId": "B"
+        }
+      ],
+      "title": "Queue Lengths (Pending Async Jobs)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(rabbitmq_global_messages_received_total{job=\"rabbitmq\"}[5m]) or rate(rabbitmq_published_total[5m])",
+          "legendFormat": "Inbound msgs/sec",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(rabbitmq_global_messages_delivered_total{job=\"rabbitmq\"}[5m])",
+          "legendFormat": "Delivered msgs/sec",
+          "refId": "B"
+        }
+      ],
+      "title": "RabbitMQ Messaging / Delivery Rates",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rabbitmq_connections{job=\"rabbitmq\"}",
+          "legendFormat": "Active Broker Connections",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rabbitmq_connections{name=\"rabbit\"}",
+          "legendFormat": "Worker: {{job}}",
+          "refId": "B"
+        }
+      ],
+      "title": "Active Client Connections to Broker",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rabbitmq_queue_consumers{queue=~\".+\"}",
+          "legendFormat": "{{queue}} consumers",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Message Consumers (Worker Listeners)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["amr-aide", "messaging", "rabbitmq", "jobs"],
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "AMR AIDE: Message Queue (RabbitMQ) & Async Jobs",
+  "uid": "amr-aide-rabbitmq",
+  "version": 2
+}

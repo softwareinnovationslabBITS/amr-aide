@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talk-to-data-service
+  namespace: amr-aide
+  labels:
+    app: talk-to-data-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: talk-to-data-service
+  template:
+    metadata:
+      labels:
+        app: talk-to-data-service
+    spec:
+      containers:
+      - name: talk-to-data
+        image: amr-aide-talk-to-data-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8084
+          name: http
+        env:
+        - name: DB_URL
+          valueFrom:
+            configMapKeyRef:
+              name: amr-config
+              key: TALK_TO_DATA_DB_URL
+        envFrom:
+        - configMapRef:
+            name: amr-config
+        - secretRef:
+            name: amr-secrets
+        resources:
+          requests:
+            cpu: 200m
+            memory: 384Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8084
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8084
+          initialDelaySeconds: 25
+          periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: talk-to-data-service
+  namespace: amr-aide
+spec:
+  selector:
+    app: talk-to-data-service
+  ports:
+  - port: 8084
+    targetPort: 8084
+    name: http

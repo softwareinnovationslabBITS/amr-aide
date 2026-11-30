@@ -1,0 +1,59 @@
+.login-container {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #272757 0%, #3a3a5f 100%);
+}
+
+.login-panel-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #272757 0%, #3a3a5f 50%, #505081 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-panel-left::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(134, 134, 172, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(160, 160, 192, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.left-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.login-panel-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f5f5f9 0%, #ffffff 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-overlay);
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  box-shadow: 0 20px 60px rgba(80, 80, 129, 0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}

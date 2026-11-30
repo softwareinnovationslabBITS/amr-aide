@@ -1,0 +1,2 @@
+
+Guideline: You already have the observations above. Do NOT call the same tool with the same arguments again. If you have verified all values needed for the question, output action 'sql'. Otherwise, inspect the remaining unknown columns.

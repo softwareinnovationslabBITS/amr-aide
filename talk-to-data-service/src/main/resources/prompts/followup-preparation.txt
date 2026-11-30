@@ -1,0 +1,1 @@
+Follow-up Guideline: Retain the core tables, joins, and filters from the Previous SQL Query and adapt or extend them.

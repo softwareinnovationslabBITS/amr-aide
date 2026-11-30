@@ -1,0 +1,89 @@
+{
+  "predictionType": "CLINICAL",
+  "description": "Antimicrobial Resistance prediction schema from longitudinal clinical records (Stanford-ARMD).",
+  "inputFields": {
+    "Organism": [
+      "Escherichia coli",
+      "Klebsiella pneumoniae",
+      "Pseudomonas aeruginosa",
+      "Staphylococcus aureus",
+      "Enterococcus faecalis",
+      "Enterococcus faecium",
+      "Proteus mirabilis",
+      "Enterobacter cloacae",
+      "Klebsiella oxytoca",
+      "Acinetobacter baumannii",
+      "Serratia marcescens",
+      "Citrobacter freundii",
+      "Morganella morganii",
+      "Stenotrophomonas maltophilia",
+      "Streptococcus pneumoniae",
+      "Citrobacter koseri",
+      "Providencia stuartii",
+      "Unknown"
+    ],
+    "Antibiotic": [
+      "Ciprofloxacin",
+      "Levofloxacin",
+      "Ceftriaxone",
+      "Cefepime",
+      "Ceftazidime",
+      "Meropenem",
+      "Imipenem",
+      "Ertapenem",
+      "Gentamicin",
+      "Tobramycin",
+      "Amikacin",
+      "Ampicillin",
+      "Ampicillin-Sulbactam",
+      "Piperacillin-Tazobactam",
+      "Vancomycin",
+      "Trimethoprim-Sulfamethoxazole",
+      "Nitrofurantoin",
+      "Aztreonam",
+      "Colistin",
+      "Daptomycin",
+      "Linezolid",
+      "Unknown"
+    ],
+    "Culture Type": [
+      "URINE",
+      "BLOOD",
+      "RESPIRATORY"
+    ],
+    "Ordering Mode": [
+      "Inpatient",
+      "Outpatient"
+    ],
+    "Age Group": [
+      "18-24 years",
+      "25-34 years",
+      "35-44 years",
+      "45-54 years",
+      "55-64 years",
+      "65-74 years",
+      "75-84 years",
+      "85-89 years",
+      "90+ years"
+    ],
+    "Gender": [
+      "Female",
+      "Male",
+      "Unknown"
+    ],
+    "Hospital Ward": [
+      "Inpatient (IP)",
+      "Outpatient (OP)",
+      "Emergency (ER)",
+      "Intensive Care (ICU)"
+    ],
+    "Prior Resistance": [
+      "No prior resistance",
+      "Prior resistant isolate documented"
+    ]
+  },
+  "outputClasses": [
+    "Resistant",
+    "Susceptible"
+  ]
+}

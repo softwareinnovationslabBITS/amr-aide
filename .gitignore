@@ -1,0 +1,116 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Maven build artifacts
+target/
+*.jar
+
+# Maven m2 repository
+.m2/repository/
+
+# IDE-specific files
+.idea/
+*.iml
+.vscode/
+
+# Logs and temporary files
+logs/
+*.log
+
+# Docker files
+docker-compose.override.yml
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Node dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production build
+/build
+/web-gateway/build/
+
+# Local datasets
+/Datasets/
+/data/
+
+# OS files
+.DS_Store
+
+# Local tool configuration
+.agents/
+.codex/
+.aws/
+
+# Model artifacts and inference bundles
+*.pkl
+*.joblib
+*.pt
+*.ubj
+*.ubj.gz
+!inference-service/models/amr_atlas_xgb/xgb_pheno_model.pkl
+!inference-service/models/amr_linear_svm/secondary_amr_model.pkl
+!inference-service/models/ehr_common/ehr_inference_bundle.joblib
+!inference-service/models/ehr_common/amr_analysis_bundle.joblib
+!inference-service/models/ehr_stanford_tabtransformer/amr_model.pt
+!inference-service/models/ehr_stanford_xgb/model.ubj.gz
+
+/ATLAS_ML_AMR_Prediction/
+/temp/
+
+# Python cache and local Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.python-version
+.venv/
+venv/
+env/
+ENV/
+.ipynb_checkpoints/
+
+# Local research and evaluation output
+/local-assets/
+/*.pdf
+/Research Diagrams*.svg
+/Research Diagrams*.png
+*:Zone.Identifier
+/web-gateway/review/
+/tests/evaluation/results/
+/tests/results/
+/tests/runtime/results/
+/test-reports/
+/reports/
+playwright-report/
+test-results/
+*.dump
+*.pid
+*.bak
+*.orig
+*.rej
+*~
+.~lock.*#
+/dist/
+/scripts/
+
+# Local live verification harness and inputs
+/tests/
+**/src/test/java/**/*IntegrationTest.java
+/clinical-analytical-service/src/test/java/com/analytical/ehr/service/ClinicalDatabaseFixture.java

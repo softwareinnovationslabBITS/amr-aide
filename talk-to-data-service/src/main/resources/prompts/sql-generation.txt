@@ -1,0 +1,23 @@
+### Task
+Generate a valid PostgreSQL query to answer the user's question. Respond with a JSON object containing a single key 'sql'.
+Format: {"sql": "SELECT ..."}
+
+### Rules
+1. Strictly use ONLY the tables and columns defined in the Database Schema.
+2. Qualify joined columns with their declared table aliases to avoid ambiguous references.
+3. In aggregated queries, selected and ordered expressions must be aggregates, grouping expressions or valid dependencies of the grouped keys.
+4. Avoid PostgreSQL reserved words as unquoted table aliases.
+5. Ensure EVERY column qualifier matches an existing table name or defined table alias in FROM/JOIN. NEVER reference undeclared table aliases like 'a.' if the table is aliased as 'ar'.
+6. NEVER output placeholders like '?' or '$1'. Always output complete, valid PostgreSQL literal values or subqueries.
+7. Use NULLS FIRST or NULLS LAST for null ordering. Every CASE result branch must have compatible types.
+8. Apply only requested filters and required dataset availability. For record counts and category distributions, retain uncertain, conflicted and null records unless their exclusion is requested. Use COUNT(*) to include null groups. Restrict rate denominators only as specified in the question.
+9. Preserve the requested record grain and output column order. Test counts count reading rows, not distinct cultures or patients. Group attributes already present on readings directly. Joining readings to an unaggregated copy by a non-unique patient/entity key multiplies observations; a derived entity table must have one row per join key before joining it to readings. For ROUND(expression, decimal_places), cast the complete expression AS NUMERIC. PostgreSQL does not accept DOUBLE PRECISION with the two-argument ROUND form.
+10. Boolean ASC orders false before true. For false-first groups use ORDER BY flag ASC, not ORDER BY (flag = false) ASC.
+11. Avoid integer division in rates: use 100.0 * numerator / NULLIF(denominator, 0), or cast the numerator to NUMERIC before division. Casting the result after integer division leaves the fraction truncated.
+12. Derive observed populations and ranges from available observation records, not the complete contents of reference dictionaries. Join dictionaries only to describe the selected records.
+13. Apply the requested eligibility predicates before aggregation. Numerators, denominators and minimum-count thresholds must use the same eligible population unless the question explicitly defines different populations.
+14. Match the requested output shape and labels. Counting qualifying groups requires grouping and filtering inside a subquery, then counting those groups outside it. Use explicit aliases for requested column names.
+15. Before returning SQL, check its population, reporting grain, filters, denominator, output shape, aliases and ordering against the question. Return only the SQL JSON.
+16. Use case-insensitive equality against observed canonical values for a named country, organism, drug or class: LOWER(column) = LOWER(literal); apply the same normalization to IN operands. Preserve identifier comparisons. Use wildcard predicates only when the question requests a family or partial-name search. Resolving an abbreviation must not broaden the population to similarly named entities; clarify an unresolved name instead.
+
+17. Use the same counting unit in a percentage numerator and denominator. A count of resistant reading rows cannot be divided by distinct cultures or patients. For culture- or patient-level rates, first aggregate to one row per eligible entity, then count resistant entities and total entities. Check that the percentage is bounded from 0 to 100.

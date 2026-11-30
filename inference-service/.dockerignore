@@ -1,0 +1,13 @@
+*.zip
+*.tar.gz
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.venv
+.env
+.env.*
+.vscode/
+.git/
+*.log

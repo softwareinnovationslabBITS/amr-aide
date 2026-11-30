@@ -1,0 +1,94 @@
+{
+  "description": "Caffeine & Redis Cache efficiency metrics, Cache Hits, Misses, and evictions",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Caching Efficiency Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "(100 * sum(rate(cache_gets_total{result=\"hit\"}[5m])) / (sum(rate(cache_gets_total{result=\"hit\"}[5m])) + sum(rate(cache_gets_total{result=\"miss\"}[5m])))) or vector(0)",
+          "legendFormat": "Cache Hit Ratio",
+          "refId": "A"
+        }
+      ],
+      "title": "Aggregate Cache Hit Ratio (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(cache_gets_total{result=\"hit\"}[5m]) or vector(0)",
+          "legendFormat": "Hits / sec",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(cache_gets_total{result=\"miss\"}[5m]) or vector(0)",
+          "legendFormat": "Misses / sec",
+          "refId": "B"
+        }
+      ],
+      "title": "Cache Access Rates (Hits/Misses Per Second)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(cache_evictions_total[5m]) or vector(0)",
+          "legendFormat": "Evictions / sec",
+          "refId": "A"
+        }
+      ],
+      "title": "Cache Eviction Rates (Entry Evictions)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "cache_size{name=~\".+\"} or vector(0)",
+          "legendFormat": "Active Items",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Active Cache Sizes (Items count)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["amr-aide", "caching", "redis", "caffeine"],
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "AMR AIDE: Cache Efficiency & Redis Store",
+  "uid": "amr-aide-cache",
+  "version": 2
+}

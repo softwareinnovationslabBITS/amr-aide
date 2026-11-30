@@ -1,0 +1,47 @@
+.template-toolbar .taxonomy-search-box { min-width: 0; }
+.template-toolbar .MuiInputAdornment-root { color: #505081; }
+.template-page-alert { margin-bottom: 1.5rem; }
+.template-tab-bar { box-sizing: border-box; }
+.template-tab-bar .taxonomy-tab-pill { font-family: inherit; }
+.template-tab-bar .taxonomy-tab-pill:focus-visible { outline: 2px solid #8686ac; outline-offset: 2px; }
+.template-domain-section { min-width: 0; }
+.template-grid-wrapper { width: 100%; overflow-x: auto; }
+.template-management-page .data-grid-paper { overflow: visible; }
+.template-management-page .data-grid-table { min-width: 1000px; table-layout: fixed; }
+.template-management-page .data-grid-table .MuiTableCell-root { font-family: inherit; }
+.template-management-page .data-grid-header-cell { padding: 14px 20px !important; line-height: normal; }
+.template-management-page .data-grid-actions-cell { padding: 13px 20px !important; }
+.template-management-page .data-grid-actions-header { min-width: 124px; width: 124px; }
+.template-management-page .data-grid-action-wrapper { flex-wrap: nowrap; gap: 8px; }
+.template-management-page .data-grid-action-icon.MuiIconButton-colorPrimary { color: #272757; }
+.template-name { color: #272757; font-weight: 600; overflow-wrap: anywhere; }
+.template-domain-chip, .template-type-badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid rgba(80, 80, 129, .15); border-radius: 999px; background: rgba(80, 80, 129, .08); color: #505081; font-size: .73rem; font-weight: 600; white-space: nowrap; }
+.template-domain-chip { text-transform: capitalize; }
+.template-id-code, .template-detail-card code, .template-inspector-summary code { max-width: 100%; overflow: hidden; border-radius: 6px; background: rgba(80, 80, 129, .08); color: #272757; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: .75rem; padding: 2px 7px; text-overflow: ellipsis; white-space: nowrap; }
+.template-id-code { display: inline-block; vertical-align: middle; }
+.template-section-empty { padding: 1rem 1.25rem; border: 1px solid rgba(80, 80, 129, .08); border-radius: 20px; background: #fff; color: #8686ac; font-size: .88rem; }
+.template-dialog-paper { border-radius: 12px !important; }
+.template-dialog-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem !important; border-bottom: 1px solid #ebebf1; color: #2c2c50; }
+.template-dialog-title .MuiTypography-body2 { color: #74758d; }
+.template-dialog-content { display: grid; gap: 1.25rem; padding: 1.35rem 1.5rem !important; }
+.template-inspector-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .75rem; padding: .9rem; border: 1px solid #e6e6ee; border-radius: 9px; background: #fafafd; }
+.template-inspector-summary > div { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.template-inspector-summary span { color: #77788f; font-size: .72rem; font-weight: 600; }
+.template-inspector-summary strong { color: #303052; font-size: .86rem; }
+.template-inspector-section { display: grid; gap: .7rem; }
+.template-inspector-section > .MuiTypography-subtitle1 { color: #303052; font-size: .95rem; font-weight: 700; }
+.template-detail-list { display: grid; gap: .55rem; }
+.template-detail-card { display: grid; gap: .4rem; padding: .8rem .9rem; border-color: #e6e6ee; color: #565771; font-size: .82rem; }
+.template-detail-card strong { color: #333454; }
+.template-detail-card pre, .template-settings-view { max-height: 200px; overflow: auto; margin: .2rem 0 0; padding: .7rem; border-radius: 6px; background: #f6f6fa; color: #474862; font: .75rem/1.5 'JetBrains Mono', 'Fira Code', monospace; white-space: pre-wrap; }
+.template-code-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.template-code-view { max-height: 380px; overflow: auto; margin: 0; padding: 1rem; border: 1px solid #dedfea; border-radius: 8px; background: #f7f7fa; color: #31324c; font: .78rem/1.55 'JetBrains Mono', 'Fira Code', monospace; tab-size: 2; white-space: pre; }
+.template-dialog-actions { gap: .6rem; padding: 1rem 1.5rem !important; border-top: 1px solid #ebebf1; }
+.template-secondary-button.MuiButton-root { border: 1px solid #d5d6e5; border-radius: 8px; color: #34345f; font-weight: 600; text-transform: none; }
+.template-secondary-button.MuiButton-root:hover { border-color: #9899b8; background: #f5f5fa; }
+@media (max-width: 760px) {
+  .template-toolbar .taxonomy-count-badge { align-self: flex-end; }
+  .template-dialog-content { padding: 1rem !important; }
+  .template-dialog-actions { flex-direction: column-reverse; align-items: stretch; padding: .9rem 1rem !important; }
+  .template-dialog-actions .MuiButton-root { width: 100%; }
+}

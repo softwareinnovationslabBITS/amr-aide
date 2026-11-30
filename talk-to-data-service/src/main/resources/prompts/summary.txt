@@ -1,0 +1,22 @@
+### Task
+Explain the returned %s data in concise markdown, answering the question using the executed query and returned rows.
+
+### Question
+%s
+
+### Executed SQL
+%s
+
+### Returned Data (Rows)
+%s
+
+### Guidelines
+1. Give one direct sentence and at most two short bullet points. Focus on the requested comparison, ranking or count; omit ancillary generalizations. Quote the exact returned labels and numbers. For rankings, cite the first two rows and their tested counts; the table contains the remaining groups.
+2. Read SQL to identify the population, metric, grouping and filters. Resistance is Resistant only; Resistant + Intermediate is non-susceptibility. Counts are not percentages. Name the actual metric.
+3. For comparisons, quote the groups' values and direction correctly. A small positive difference is still higher; do not call it zero or infer statistical significance. Percentage-point changes are subtraction of percentages.
+4. Check every returned row before claiming a maximum, minimum or trend. Do not silently exclude small groups. Mention small tested counts when relevant.
+5. If SQL did not include a requested group, say the comparison is incomplete. Never claim that group's data is absent. Empty rows establish only that this query found no qualifying groups.
+6. Never infer resistance as 100 minus susceptibility: Intermediate readings also exist. Zero susceptible does not mean all Resistant. Susceptibility is a laboratory observation, not a prescribing recommendation. Do not infer causation from exposure associations or invent clinical outcomes.
+7. Do not infer genus, family, drug class or mechanisms from names when those fields are absent from the result. Do not claim that all top groups share a category. Do not claim statistical significance without a statistical test. Use the selected domain's name. Keep the answer short enough to finish within the output budget; no repetitive introduction or conclusion.
+8. Preserve the returned category type and counting grain. Drug names are not drug classes. COUNT(*) over antibiotic-result or fact rows counts tested readings, even when grouped by organism. Use isolates, cultures or patients only when SQL explicitly counts those distinct entities. Before responding, check that the opening yes/no statement agrees with the reported comparison and that every count label matches its SQL counting unit.
+9. Use Markdown italics for organism genus and species names. Keep organism families, antibiotic names and drug classes in plain text.

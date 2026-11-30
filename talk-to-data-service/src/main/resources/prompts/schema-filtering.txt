@@ -1,0 +1,5 @@
+- Text Filtering: Use case-insensitive matching (`ILIKE` or `UPPER(col) = UPPER('val')`) for names, species, and categories.
+- Resolve organism and antibiotic abbreviations against observed canonical database values before filtering. An unmatched abbreviation is not evidence that the dataset contains no matching records. Parenthesize OR alternatives before combining them with other filters using AND.
+- Direct Literal Queries: Never output parameter placeholders like '?' or '$1'. Output complete, executable PostgreSQL queries.
+- Named antibiotic drugs are distinct from combination drugs. Use the resolved exact canonical name for a named drug; a substring match can incorrectly include combinations. Organism qualifiers may represent the same species, but verify this from stored values.
+- A bounded list of unique values cannot establish absence of a requested country or name. Search that name explicitly, using a prefix. If unresolved, clarify rather than replacing the requested population.

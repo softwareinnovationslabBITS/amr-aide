@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: amr-aide
+  labels:
+    app.kubernetes.io/name: amr-aide
+    app.kubernetes.io/part-of: amr-surveillance-decision-platform

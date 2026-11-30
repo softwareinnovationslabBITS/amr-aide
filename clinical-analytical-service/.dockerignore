@@ -1,0 +1,13 @@
+target/
+.git/
+.gitignore
+*.log
+.idea/
+*.iml
+.env
+.env.*
+.vscode/
+
+# Local live verification
+**/*IntegrationTest.java
+**/ClinicalDatabaseFixture.java

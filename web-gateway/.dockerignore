@@ -1,0 +1,14 @@
+node_modules/
+build/
+.git/
+.gitignore
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.*
+.vscode/
+review/
+coverage/
+test-results/
+playwright-report/

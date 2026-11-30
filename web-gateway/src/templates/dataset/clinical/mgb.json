@@ -1,0 +1,44 @@
+{
+  "id": "mgb",
+  "name": "MGB",
+  "type": "CLINICAL",
+  "config": {
+    "site": "MGB",
+    "files": {
+      "cohort": "microbiology_cohort_deid_tj.csv",
+      "demographics": "demographics_deid_tj.csv",
+      "ward": "ward_type_deid_tj.csv",
+      "resistance": "prior_micro_deid_tj.csv",
+      "exposure": "prior_abx_deid_tj.csv",
+      "prior": "prior_org_deid_tj.csv"
+    },
+    "fieldMappings": {
+      "cohort.orderId": "order_proc_id_coded",
+      "cohort.patientId": "anon_id",
+      "cohort.organism": "organism",
+      "cohort.antibiotic": "antibiotic",
+      "cohort.susceptibility": "AST_pheno",
+      "cohort.positivity": "neg_cx",
+      "cohort.description": "culture_description",
+      "demographics.orderId": "order_proc_id_coded",
+      "demographics.age": "age",
+      "demographics.gender": "gender",
+      "ward.orderId": "order_proc_id_coded",
+      "ward.type": "",
+      "ward.ip": "hosp_ward_IP",
+      "ward.op": "hosp_ward_OP",
+      "ward.er": "hosp_ward_ER",
+      "ward.icu": "hosp_ward_ICU",
+      "resistance.orderId": "order_proc_id_coded",
+      "resistance.days": "prior_AST_time_to_culture",
+      "resistance.phenotype": "AST_pheno",
+      "exposure.orderId": "order_proc_id_coded",
+      "exposure.days": "last_dose_to_culture",
+      "exposure.medication": "medication_name",
+      "exposure.drugClass": "drug_class",
+      "prior.orderId": "order_proc_id_coded",
+      "prior.organism": "prior_org",
+      "prior.days": "prior_org_days_to_culture"
+    }
+  }
+}

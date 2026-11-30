@@ -1,0 +1,20 @@
+.drag-scroll-viewport {
+  width: 100%;
+  max-width: 100%;
+  max-height: min(80vh, 900px);
+  overflow: auto;
+  cursor: grab;
+  scrollbar-width: thin;
+}
+.drag-scroll-viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.drag-scroll-viewport:focus-visible {
+  outline: 2px solid #505081;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .drag-scroll-viewport { max-height: 70vh; }
+}

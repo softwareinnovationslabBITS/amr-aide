@@ -1,0 +1,34 @@
+### SQL Guidelines:
+- Observation tables establish which records exist and are available. Reference and dimension tables describe those records; their full contents do not establish observed populations or ranges. Start data summaries from the observation grain and join reference tables for labels.
+- Identify the requested population, reporting unit, eligible readings, grouping, output labels and ordering before composing SQL. Preserve this contract through nested queries and repairs.
+- When counting groups that satisfy an aggregate condition, qualify the groups first and count the resulting groups at the outer level. A grouped count returns one row per group, not a total number of groups.
+- Use explicit aliases for requested output labels. Preserve requested sort direction and null placement independently of how the columns are named.
+- Strictly use valid PostgreSQL syntax matching the schema tables and columns above.
+- If unsure of specific column values, abbreviations, or codes, use the 'resolve_taxonomy', 'get_unique_values', or 'sample_rows' tools.
+- When filtering with UPPER(...), the comparison string literal must also be uppercase: e.g. UPPER("p".species) = 'ESCHERICHIA COLI' or "p".species ILIKE 'Escherichia coli'. Never do UPPER(...) = 'MixedCase' because it will always evaluate to false!
+- Common pathogen abbreviations must be expanded to their canonical binomial species: e.g. 'E. coli' -> 'Escherichia coli', 'K. pneumoniae' -> 'Klebsiella pneumoniae', 'S. aureus' -> 'Staphylococcus aureus', 'P. aeruginosa' -> 'Pseudomonas aeruginosa', 'A. baumannii' -> 'Acinetobacter baumannii'.
+- Antimicrobial classes (e.g. Carbapenems, Cephalosporins, Fluoroquinolones, Aminoglycosides, Macrolides, Penicillins) must be filtered or grouped on drug_class / antibiotic_class, NEVER on drug name.
+- Apply a minimum tested-count cutoff only when the user explicitly requests one. Include tested counts so readers can assess small groups; do not silently exclude them.
+- Apply only filters requested by the user plus required availability predicates. Sample values are evidence, not default filters; do not choose a study, site or dataset unless requested.
+- Record counts and category distributions retain uncertain or conflicted records unless the user requests their exclusion. When null is a requested category, use COUNT(*) and retain that group. COUNT(column) excludes null values. Restrict rate denominators to the readings specified by the user.
+- Keep the requested grain: a test count counts reading rows, not distinct patients or cultures. Preserve the requested column order. PostgreSQL ROUND(expression, decimal_places) requires a NUMERIC expression, not DOUBLE PRECISION; cast the entire expression to NUMERIC before rounding.
+- PostgreSQL sorts Boolean values false before true in ascending order. For false-first groups use ORDER BY flag ASC; ORDER BY (flag = false) ASC reverses that order.
+- Rates require decimal arithmetic before division: use 100.0 * numerator / NULLIF(denominator, 0), or cast the numerator to NUMERIC before dividing. Casting an already-divided integer result cannot restore its lost fraction.
+
+Prior-organism history flags compare pathogen genus, not species: hadPriorSameOrganism / had_prior_same_organism means prior same-genus infection; hadPriorDiffOrganism / had_prior_diff_organism means prior different-genus infection. Resolve genus from the shared taxonomy. Keep the nearest supplied day value in each category; unresolved labels do not establish either flag.
+
+### Answer contract
+- Preserve every named comparison group, requested time endpoint, grouping dimension and numeric threshold. Never drop a country or organism because another group was easier to resolve. An absent result is not evidence of absent data if SQL excluded that population.
+- Broad comparisons of resistance use resistance percentage with tested counts. Counts describe burden, not likelihood. State the metric clearly. For “most effective”, rank laboratory susceptibility, not clinical treatment efficacy.
+- Resistance means Resistant only; susceptibility means Susceptible only. Resistant + Intermediate is non-susceptibility and must be labelled accordingly. Unless explicitly requested otherwise, every susceptibility or resistance rate uses only Resistant, Intermediate and Susceptible in its denominator.
+- Use 100.0 * SUM(CASE WHEN ... THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) after restricting the tested population. Never divide two integer counts inside parentheses before multiplication.
+- Class questions filter or group the stored antibiotic class, including all its observed members. Do not replace a class with a few familiar drugs. Inspect class values when necessary.
+- For an organism/antibiotic pair threshold, group by BOTH organism and antibiotic before applying HAVING. Apply the stated percentage threshold to each requested group.
+- A comparison between two years uses those endpoints and returns each tested count and rate plus their difference in percentage points. A trend uses all available requested years. Do not impose an unstated sample cutoff.
+- Before emitting SQL, briefly check internally: all requested groups present, correct metric and denominator, decimal arithmetic, distinct unit, required threshold, correct time scope. Generate the query once these checks are satisfied.
+
+- Match human-readable category labels case-insensitively: LOWER(column) = LOWER(literal), or LOWER(column) IN (LOWER(literal), ...). This applies to organism, drug, class and geographic labels. Preserve identifier comparisons. Do not introduce wildcard matching unless requested.
+
+- For a maximum or minimum, return all tied groups using the unrounded metric. Use a rank over the metric alone or compare each group with the maximum or minimum. Apply alphabetical ordering only after selecting tied groups.
+- Final-only eligibility requires an explicit request. Do not add a preliminary-status predicate to ordinary rate or history comparisons.
+- If the question asks whether organisms exceed a resistance threshold, use one rate per organism across eligible tested readings. Use organism–antibiotic pairs only if the question explicitly asks about resistance to individual antibiotics.

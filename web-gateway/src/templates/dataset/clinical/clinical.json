@@ -1,0 +1,44 @@
+{
+  "id": "ehr",
+  "name": "Clinical",
+  "type": "CLINICAL",
+  "config": {
+    "site": "STANFORD",
+    "files": {
+      "cohort": "microbiology_cultures_cohort.csv",
+      "demographics": "microbiology_cultures_demographics.csv",
+      "ward": "microbiology_cultures_ward_info.csv",
+      "resistance": "microbiology_cultures_microbial_resistance.csv",
+      "exposure": "microbiology_cultures_antibiotic_class_exposure.csv",
+      "prior": "microbiology_culture_prior_infecting_organism.csv"
+    },
+    "fieldMappings": {
+      "cohort.orderId": "order_proc_id_coded",
+      "cohort.patientId": "anon_id",
+      "cohort.organism": "organism",
+      "cohort.antibiotic": "antibiotic",
+      "cohort.susceptibility": "susceptibility",
+      "cohort.positivity": "was_positive",
+      "cohort.description": "culture_description",
+      "demographics.orderId": "order_proc_id_coded",
+      "demographics.age": "age",
+      "demographics.gender": "gender",
+      "ward.orderId": "order_proc_id_coded",
+      "ward.type": "",
+      "ward.ip": "hosp_ward_IP",
+      "ward.op": "hosp_ward_OP",
+      "ward.er": "hosp_ward_ER",
+      "ward.icu": "hosp_ward_ICU",
+      "resistance.orderId": "order_proc_id_coded",
+      "resistance.days": "resistant_time_to_culturetime",
+      "resistance.phenotype": "is_resistant",
+      "exposure.orderId": "order_proc_id_coded",
+      "exposure.days": "time_to_culturetime",
+      "exposure.medication": "medication_name",
+      "exposure.drugClass": "antibiotic_class",
+      "prior.orderId": "order_proc_id_coded",
+      "prior.organism": "prior_organism",
+      "prior.days": "prior_infecting_organism_days_to_culutre"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "description": "Local LLM Inference Speed, Token Gen Rates, and Qdrant Vector search latency",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Local AI Inference Performance",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "(rate(http_client_requests_seconds_sum{job=\"talk-to-data\",client_name=\"ollama\"}[5m]) / rate(http_client_requests_seconds_count{job=\"talk-to-data\",client_name=\"ollama\"}[5m])) > 0 or (http_client_requests_seconds_sum{job=\"talk-to-data\",client_name=\"ollama\"} / http_client_requests_seconds_count{job=\"talk-to-data\",client_name=\"ollama\"})",
+          "legendFormat": "Ollama Avg Inference Duration",
+          "refId": "A"
+        }
+      ],
+      "title": "Ollama LLM Average Inference Duration",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "rate(http_client_requests_seconds_count{job=\"talk-to-data\",client_name=\"ollama\"}[5m])",
+          "legendFormat": "Ollama Calls/sec (5m rate)",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "http_client_requests_seconds_count{job=\"talk-to-data\",client_name=\"ollama\"}",
+          "legendFormat": "Cumulative LLM Invocations",
+          "refId": "B"
+        }
+      ],
+      "title": "Token Generation Speed & Invocations",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "id": 200,
+      "title": "Vector Database (Qdrant) Metrics",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "(rate(http_request_duration_seconds_sum{job=\"inference-service\"}[5m]) / rate(http_request_duration_seconds_count{job=\"inference-service\"}[5m])) > 0 or scrape_duration_seconds{job=\"qdrant\"}",
+          "legendFormat": "Inference / Qdrant Latency",
+          "refId": "A"
+        }
+      ],
+      "title": "Qdrant Vector Search Latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "collection_points{id=~\".+\"}",
+          "legendFormat": "Points: {{id}}",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "collections_vector_total{job=\"qdrant\"}",
+          "legendFormat": "Total Vectors",
+          "refId": "B"
+        }
+      ],
+      "title": "Qdrant Ingested Point Counts",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["amr-aide", "ai", "ollama", "qdrant"],
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "AMR AIDE: AI Engine & Local LLM Performance",
+  "uid": "amr-aide-ai",
+  "version": 2
+}

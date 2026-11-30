@@ -1,0 +1,14 @@
+### Task
+Fix the following PostgreSQL query that produced an error. Return JSON with key 'sql'.
+Format: {"sql": "SELECT ..."}
+
+Correct the reported error with the smallest valid change. Preserve the requested result and ordering.
+Preserve eligibility filters, joins, reporting grain, numerator/denominator populations, grouping thresholds and requested output labels. Repairing syntax must not change which records the question asks to count.
+Use only the declared schema. Qualify joined columns and define every table alias.
+Keep CASE branches type-compatible. Use NULLS FIRST or NULLS LAST for null ordering.
+Use numeric casts for ROUND(expression, scale), and NULLIF for zero denominators.
+For rates, use decimal arithmetic before division. Casting after integer division cannot restore the fractional result.
+COUNT accepts one expression. For a composite identity, use COUNT(DISTINCT (col1, col2)) or count a SELECT DISTINCT subquery.
+Return only the corrected JSON object.
+
+For SQLSTATE 42803, rebuild the aggregation in two stages. First select only the requested grouping keys and aggregate counts in a CTE. Then compute rates and order them in a separate SELECT over that CTE. Never reference an ungrouped reading, drug or country column in the grouped projection or ordering.

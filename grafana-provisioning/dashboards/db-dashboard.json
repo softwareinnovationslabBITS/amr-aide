@@ -1,0 +1,87 @@
+{
+  "description": "Hikari Database Connection Pools, active/idle connections, and usage monitoring",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Hikari Connection Pool Health",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "hikaricp_connections_active{pool=~\".+\"}",
+          "legendFormat": "{{pool}} (Active)",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "hikaricp_connections_idle{pool=~\".+\"}",
+          "legendFormat": "{{pool}} (Idle)",
+          "refId": "B"
+        }
+      ],
+      "title": "Active vs Idle DB Connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "hikaricp_connections_pending{pool=~\".+\"}",
+          "legendFormat": "{{pool}} Pending",
+          "refId": "A"
+        }
+      ],
+      "title": "Queued / Pending Connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "hikaricp_connections_timeout_total{pool=~\".+\"}",
+          "legendFormat": "{{pool}} Timeouts",
+          "refId": "A"
+        }
+      ],
+      "title": "Cumulative Connection Timeouts",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "hikaricp_connections_usage_seconds_count{pool=~\".+\"}",
+          "legendFormat": "{{pool}} usage count",
+          "refId": "A"
+        }
+      ],
+      "title": "Pool Connection Requests Ingest Rate",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["amr-aide", "database", "hikaricp"],
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "AMR AIDE: Database Connection Pools (HikariCP)",
+  "uid": "amr-aide-db",
+  "version": 1
+}
