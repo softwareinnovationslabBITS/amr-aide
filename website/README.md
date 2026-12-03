@@ -34,4 +34,4 @@ Open [amr-aide.sourceforge.io](https://amr-aide.sourceforge.io/). Keep the site 
 
 ## Guide images
 
-The current WebP assets come from the manuscript screenshots and figures. The clinical mapping example masks record identifiers. For new screenshots, use demonstration data, keep the original aspect ratio, set the image dimensions in the HTML, and replace the matching placeholder in `guide.html`.
+The WebP assets combine browser captures with manuscript figures. The domain and file selection captures use a local demo session, and the Data Management example replays counters from a saved mini import. The mapping and Raw Data images obscure record identifiers. For new screenshots, use demonstration data, keep the original aspect ratio, and set the image dimensions in `guide.html`.

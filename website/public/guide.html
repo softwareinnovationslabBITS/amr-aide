@@ -42,6 +42,10 @@
         <section id="sign-in">
           <h2>Sign in and choose a workspace</h2>
           <p>Sign in with an existing account, or sign up if your deployment enables registration. If prompted, enter the one-time code. Use the home screen to open Clinical, Surveillance, Talk-to-Data, or prediction. Administrator accounts also have access to Data Management and other administration tools.</p>
+          <figure class="media">
+            <a href="assets/login.webp"><img src="assets/login.webp" width="1600" height="1000" alt="AMR AIDE sign-in page with email and password fields" loading="lazy" decoding="async"></a>
+            <figcaption>Sign in with your deployment account.</figcaption>
+          </figure>
         </section>
         <section id="ingestion">
           <h2>Import a dataset</h2>
@@ -56,12 +60,25 @@
             <p><b>Surveillance</b> needs isolate identity, organism, country, collection year, and antibiotic results. Results can appear as rows or as a matrix.</p>
             <p><b>Clinical</b> needs patient identity, culture order or specimen identity, organism, antibiotic, and the primary susceptibility interpretation. Include join keys for fields supplied in related tables.</p>
           </details>
+          <div class="figure-pair">
+            <figure class="media">
+              <a href="assets/upload-domain.webp"><img src="assets/upload-domain.webp" width="1800" height="1150" alt="Ingestion Studio domain selection with Surveillance and Clinical options" loading="lazy" decoding="async"></a>
+              <figcaption>Choose Surveillance for a CSV or Clinical for a ZIP of related CSV tables.</figcaption>
+            </figure>
+            <figure class="media">
+              <a href="assets/upload-file.webp"><img src="assets/upload-file.webp" width="1800" height="1150" alt="Ingestion Studio file selector with options for AI mapping and a saved template" loading="lazy" decoding="async"></a>
+              <figcaption>Choose a file and select AI mapping or a reviewed template.</figcaption>
+            </figure>
+          </div>
           <div class="preview-example"><figure class="media">
   <a href="assets/mapping.webp"><img src="assets/mapping.webp" width="1452" height="1800" alt="Ingestion Studio showing the mapped clinical table, refinement controls and the transformer script" loading="lazy" decoding="async"></a>
   <figcaption>Clinical mapping preview · Record identifiers obscured</figcaption>
 </figure></div>
           <details><summary>Pause, resume, or manage availability</summary><p>Pause or resume at a batch boundary. Cancellation leaves partial results inactive. Use Data Management to activate or deactivate a completed dataset, or delete it when it should be removed from normal analytical views.</p></details>
-          <aside class="placeholder"><p><b>Screenshot pending</b><br>Dataset selection and upload progress</p></aside>
+          <figure class="media">
+            <a href="assets/upload-progress.webp"><img src="assets/upload-progress.webp" width="1800" height="1150" alt="Data Management page showing a processed Surveillance upload and a tooltip with input, mapped, and inserted counts" loading="lazy" decoding="async"></a>
+            <figcaption>Hover over the progress status to inspect the counters. This example shows a completed mini import replayed in the interface.</figcaption>
+          </figure>
         </section>
         <section id="workspaces">
           <h2>Explore records and export a selection</h2>
@@ -78,7 +95,10 @@
 </figure></div>
           <h3>Browse Data</h3>
           <p>Select <b>Browse Data</b>, pick a table, then use search, sorting, or column filters. Expand a row for related observations. Export filtered results or selected rows as CSV.</p>
-          <aside class="placeholder"><p><b>Screenshot pending</b><br>Raw-data filters and CSV export</p></aside>
+          <figure class="media">
+            <a href="assets/raw-data.webp"><img src="assets/raw-data.webp" width="1600" height="859" alt="Surveillance Raw Data screen with a search field, Filters and Export CSV buttons, and an expanded isolate showing antibiotic results" loading="lazy" decoding="async"></a>
+            <figcaption>Search Surveillance isolates, expand related antibiotic results, or export records to CSV. Record identifiers and individual demographics are obscured.</figcaption>
+          </figure>
         </section>
         <section id="questions">
           <h2>Ask a question with Talk-to-Data</h2>
@@ -87,8 +107,10 @@
             <li>Review the returned table and SQL alongside the explanation. Check that the displayed metric and filters answer your question.</li>
             <li>Ask a follow-up in the same conversation, or open a new one when you switch topics.</li>
           </ol>
-          <p class="example">Example: “How did ciprofloxacin resistance in <i>Escherichia coli</i> change by year?”</p>
-          <aside class="placeholder"><p><b>Screenshot pending</b><br>Talk-to-Data answer with the query, results table, and explanation</p></aside>
+          <figure class="media preview-example">
+            <a href="assets/ttd-answer.webp"><img src="assets/ttd-answer.webp" width="1496" height="1686" alt="Talk-to-Data response showing a resistance comparison for India, with a written summary, generated SQL, and two result rows" loading="lazy" decoding="async"></a>
+            <figcaption>A Talk-to-Data answer with the summary, generated SQL, and returned rows.</figcaption>
+          </figure>
         </section>
         <section id="prediction">
           <h2>Run a prediction</h2>
@@ -105,6 +127,10 @@
   <a href="assets/templates.webp"><img src="assets/templates.webp" width="1600" height="1013" alt="Ingestion Templates screen showing domain tabs and a template list" loading="lazy" decoding="async"></a>
   <figcaption>Saved mapping templates by domain</figcaption>
 </figure>
+          <figure class="media">
+            <a href="assets/taxonomies.webp"><img src="assets/taxonomies.webp" width="1600" height="1000" alt="Taxonomy Mapping screen showing antibiotic aliases, canonical names, drug classes, and AWaRe categories" loading="lazy" decoding="async"></a>
+            <figcaption>Manage antibiotic aliases, classes, and AWaRe categories in Taxonomy Mapping.</figcaption>
+          </figure>
           <p><a href="docs.html#operations">See deployment and administration documentation</a>.</p>
         </section>
       </div>

@@ -1,8 +1,18 @@
 # AMR AIDE
 
-AMR AIDE (AI enabled Ingestion & Data Exploration) prepares microbiology datasets and provides Clinical and Surveillance analytics, natural-language querying and registered model inference.
+AMR AIDE (Assisted Ingestion and Data Exploration) is an open-source platform for importing and analyzing antimicrobial resistance data. It uses AI to inspect source files, identify relevant fields, and generate mappings to a common data structure. It accepts one CSV for Surveillance or one ZIP of related CSV tables for Clinical.
 
-Surveillance accepts one CSV. Clinical accepts one ZIP of related CSV tables with one antibiotic test per driving row. Administrators review generated mappings before ingestion; clinicians and analysts explore the prepared records through dashboards, raw-data views and Talk-to-Data.
+Users can compare antibiotic susceptibility patterns through clinical antibiograms, explore geographic trends on surveillance maps, and browse or export filtered records. Talk-to-Data answers plain-language questions using read-only database queries.
+
+## Features
+
+- Automatic field mapping for Clinical and Surveillance data
+- Clinical ingestion from related CSV tables
+- Clinical antibiograms and geographic surveillance maps
+- Plain-language queries with Talk-to-Data
+- Filterable data tables and CSV export
+- Docker Compose setup and optional Kubernetes manifests
+- Local language models through Ollama for ingestion and Talk-to-Data
 
 ## Run locally
 
