@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deploy AMR AIDE and read about its architecture, analytical services, ingestion, querying, inference, and operations.">
+  <title>Documentation | AMR AIDE</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="37" height="37">AMR AIDE</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Overview</a>
+<a href="guide.html">User guide</a>
+<a href="docs.html" aria-current="page">Documentation</a>
+      </nav>
+      <a class="source-link" href="https://github.com/softwareinnovationslabBITS/amr-aide">GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+<div class="page-head">
+      <div class="wrap">
+        <h1>Documentation</h1>
+        <p>Deployment, workflows, and service references.</p>
+      </div>
+    </div>
+    <div class="wrap article-layout">
+      <nav class="contents" aria-label="On this page">
+        <p>On this page</p>
+        <a href="#deployment">Deployment</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#ingestion">AI Ingestion</a>
+        <a href="#workspaces">Analytical workspaces</a>
+        <a href="#ttd">Talk-to-Data</a>
+        <a href="#inference">Model inference</a>
+        <a href="#operations">Operations</a>
+        <a href="#development">Development</a>
+        <a href="#services">Service reference</a>
+      </nav>
+      <div class="article-flow">
+        <section id="deployment">
+          <h2>Deployment</h2>
+          <p>The standard setup runs on one host with Docker Compose. The supplied Ollama configuration requires an NVIDIA GPU exposed to Docker. Clone the project, create <code>.env</code> from the template, and configure the application credentials, token secret, and model settings before starting.</p>
+          <pre><code>git clone https://github.com/softwareinnovationslabBITS/amr-aide.git
+cd amr-aide
+cp .env.example .env</code></pre>
+          <p>After configuring <code>.env</code>, build and start the services.</p>
+          <pre><code>docker compose --parallel 1 build
+docker compose up -d --wait
+docker compose ps</code></pre>
+          <p>Install the configured generation and embedding models in Ollama. Then open <code>http://localhost:3000</code> and sign in with your configured account. Optional Kubernetes manifests cover service deployment, storage, and backups.</p>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/deployment.md">Full deployment instructions</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/k8s/README.md">Kubernetes setup</a></p>
+        </section>
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <p>The React web interface sends requests through an API gateway. Domain services own their PostgreSQL databases. RabbitMQ carries ingestion batches and commit receipts, and Redis supports caches, session controls, and job progress. Ollama runs the language models, and Qdrant supplies retrieval context for Talk-to-Data.</p>
+          <figure class="media">
+  <a href="assets/architecture.webp"><img src="assets/architecture.webp" width="1800" height="1298" alt="AMR AIDE architecture showing gateways, application services, and shared infrastructure" loading="lazy" decoding="async"></a>
+  <figcaption>Service architecture from the AMR AIDE manuscript</figcaption>
+</figure>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/architecture.md">Architecture and service ownership</a></p>
+        </section>
+        <section id="ingestion">
+          <h2>AI Ingestion</h2>
+          <p>The ingestion service profiles input files and uses schema, source evidence, and reference dictionaries to propose mappings. For Clinical inputs it selects the table containing antibiotic tests, then joins related CSV tables in PostgreSQL staging. The model generates a Groovy transformation, which the service validates and runs in a restricted worker process.</p>
+          <p>After approval, the service transforms streamed records in batches and tracks analytical commit receipts. Reusable templates preserve reviewed mappings. Shared reference dictionaries cover drug names and classes, organism labels, and gene names.</p>
+          <figure class="media">
+  <a href="assets/ingestion-flow.webp"><img src="assets/ingestion-flow.webp" width="1800" height="818" alt="Ingestion sequence from source profiling through mapping, review, transformation, and storage" loading="lazy" decoding="async"></a>
+  <figcaption>AI Ingestion workflow</figcaption>
+</figure>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/ai-ingestion.md">Mapping and delivery details</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/ingestion-service/src/main/resources/templates/README.md">Bundled templates</a></p>
+        </section>
+        <section id="workspaces">
+          <h2>Analytical workspaces</h2>
+          <dl class="compact-list">
+            <div><dt>Clinical</dt><dd>Susceptibility results link patients, cultures, organisms, and antibiotics. Views include antibiograms, exposure summaries, and co-resistance. Test results and distinct cultures use different counts.</dd></div>
+            <div><dt>Surveillance</dt><dd>Each isolate links to its antibiotic results and available gene observations. Views group results by geography, year, and stored organism or drug classifications.</dd></div>
+            <div><dt>Genomic</dt><dd>The source tree includes the Genomic service foundation. The default deployment provides the Clinical and Surveillance workflows.</dd></div>
+          </dl>
+          <p>Analytical views use active datasets. Resistance and non-susceptibility use different definitions. Check the selected metric and its denominator when interpreting a view.</p>
+          <details><summary>View the analytical data model</summary><figure class="media">
+  <a href="assets/data-model.webp"><img src="assets/data-model.webp" width="1800" height="1650" alt="Simplified relationships between surveillance isolates, clinical susceptibility results, and reference tables" loading="lazy" decoding="async"></a>
+  <figcaption>Clinical and Surveillance storage models</figcaption>
+</figure></details>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/analytical-workspaces.md">Record definitions and analytical APIs</a><a href="guide.html#workspaces">Workspace walkthrough</a></p>
+        </section>
+        <section id="ttd">
+          <h2>Talk-to-Data</h2>
+          <p>The service checks the request, gathers relevant schema and data context, and generates SQL for the selected domain. The analytical service validates the query and runs it with read-only credentials. The response includes SQL, rows, and a written explanation. Follow-ups use the selected conversation.</p>
+          <figure class="media">
+  <a href="assets/ttd-flow.webp"><img src="assets/ttd-flow.webp" width="1800" height="900" alt="Talk-to-Data workflow from question through schema inspection, SQL validation, and results" loading="lazy" decoding="async"></a>
+  <figcaption>Talk-to-Data workflow</figcaption>
+</figure>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/talk-to-data.md">Query validation and configuration</a><a href="guide.html#questions">Query walkthrough</a></p>
+        </section>
+        <section id="inference">
+          <h2>Model inference</h2>
+          <p>Registered adapters in Clinical and Surveillance accept structured input and return per-model predictions. The service exposes the expected fields, loads available model artifacts, and runs the models enabled for that domain. Use the model’s original evaluation to interpret predictive performance.</p>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/model-inference.md">Adapters, inputs, and model state</a></p>
+        </section>
+        <section id="operations">
+          <h2>Operations</h2>
+          <h3>Access and notifications</h3>
+          <p>Identity and access management handles accounts and roles, JWT sessions, and optional one-time codes. Administrator operations cover datasets, templates, model activation, and accounts. Email uses configured SMTP for account, ingestion, and broadcast messages. Keep backend service ports private and configure deployment-specific secrets.</p>
+          <h3>Logs and metrics</h3>
+          <p>Prometheus collects metrics, Promtail sends container logs to Loki, and Grafana displays them. Use trace IDs to follow a request across services. The interface separately shows ingestion and refresh progress.</p>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/security-and-notifications.md">Security and notifications</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/observability.md">Observability setup</a></p>
+        </section>
+        <section id="development">
+          <h2>Development and testing</h2>
+          <p>Run service-local tests for mapping, joins, query handling, and access rules. The frontend has type and UI checks, and the inference service has Python tests. The testing guide also describes how ingestion outputs and Talk-to-Data results were manually verified.</p>
+          <p>Keep service boundaries and configuration externalization intact when contributing. Use the project’s private reporting channel for security issues.</p>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/testing.md">Test commands</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/AGENTS.md">Repository guidelines</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/SECURITY.md">Security reporting</a></p>
+        </section>
+        <section id="services">
+          <h2>Service reference</h2>
+          <p>Service READMEs contain endpoint, request field, and configuration details.</p>
+          <ul class="service-list"><li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/web-gateway/README.md">Web Gateway</a><span>Navigation, analytical screens, and progress views.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/spring-cloud-gateway/README.md">API Gateway</a><span>Routing, request limits, and authentication.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/iam-service/README.md">Identity and access</a><span>Accounts, roles, tokens, and one-time codes.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/ingestion-service/README.md">Ingestion</a><span>Upload APIs, model settings, reference data, and job control.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/clinical-analytical-service/README.md">Clinical analytics</a><span>Antibiograms, exposure summaries, and clinical records.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/surveillance-analytical-service/README.md">Surveillance analytics</a><span>Geographic and temporal views, isolates, and observations.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/talk-to-data-service/README.md">Talk-to-Data</a><span>Question, conversation, and result APIs.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/inference-service/README.md">Inference</a><span>Prediction inputs, model adapters, and activation.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/notification-service/README.md">Notifications</a><span>Account, job, and administrator email.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/genomic-analytical-service/README.md">Genomic service</a><span>Service foundation and configuration.</span></li>
+<li><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/k8s/README.md">Kubernetes</a><span>Optional cluster manifests, storage, and backup.</span></li></ul>
+          <p class="reference-links"><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/README.md">Repository overview</a><a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/docs/ui-guide.md">UI guide in the repository</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="31" height="31">AMR AIDE</a>
+      <div class="footer-links">
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide">Source code</a>
+        <a href="https://sourceforge.net/projects/amr-aide/">SourceForge</a>
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/LICENSE">GPL-3.0 license</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

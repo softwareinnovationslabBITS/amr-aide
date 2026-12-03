@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Walk through data ingestion, analysis, Talk-to-Data, and administration in AMR AIDE.">
+  <title>User guide | AMR AIDE</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="37" height="37">AMR AIDE</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Overview</a>
+<a href="guide.html" aria-current="page">User guide</a>
+<a href="docs.html">Documentation</a>
+      </nav>
+      <a class="source-link" href="https://github.com/softwareinnovationslabBITS/amr-aide">GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+<div class="page-head">
+      <div class="wrap">
+        <h1>User guide</h1>
+        <p>Follow an upload through to analysis, or jump to a workspace.</p>
+      </div>
+    </div>
+    <div class="wrap article-layout">
+      <nav class="contents" aria-label="On this page">
+        <p>On this page</p>
+        <a href="#sign-in">Sign in</a>
+        <a href="#ingestion">Import a dataset</a>
+        <a href="#workspaces">Explore records</a>
+        <a href="#questions">Talk-to-Data</a>
+        <a href="#prediction">Run a prediction</a>
+        <a href="#administration">Administration</a>
+      </nav>
+      <div class="article-flow">
+        <section id="sign-in">
+          <h2>Sign in and choose a workspace</h2>
+          <p>Sign in with an existing account, or sign up if your deployment enables registration. If prompted, enter the one-time code. Use the home screen to open Clinical, Surveillance, Talk-to-Data, or prediction. Administrator accounts also have access to Data Management and other administration tools.</p>
+        </section>
+        <section id="ingestion">
+          <h2>Import a dataset</h2>
+          <ol class="steps">
+            <li><h3>Select a domain and file</h3><p>In <b>Data Management</b>, select <b>Upload dataset</b>. Choose one CSV for Surveillance or one ZIP of CSV tables for Clinical. Clinical files need shared keys for joins and one antibiotic test per driving row.</p></li>
+            <li><h3>Generate a mapping</h3><p>Choose AI mapping to identify source fields and suggest a transformation. Choose a saved template when a reviewed mapping already matches the file layout.</p></li>
+            <li><h3>Check the preview</h3><p>Look through the mapped rows, Clinical source joins, and generated script. If a field or assumption needs correction, enter a specific instruction and update the preview. Validation must pass before you can start the import.</p></li>
+            <li><h3>Start and activate</h3><p>Start ingestion from the approved preview. You can save the mapping as a template before starting. Follow progress in Data Management, then activate the completed dataset to make it available for analysis.</p></li>
+          </ol>
+          <details>
+            <summary>Required fields by domain</summary>
+            <p><b>Surveillance</b> needs isolate identity, organism, country, collection year, and antibiotic results. Results can appear as rows or as a matrix.</p>
+            <p><b>Clinical</b> needs patient identity, culture order or specimen identity, organism, antibiotic, and the primary susceptibility interpretation. Include join keys for fields supplied in related tables.</p>
+          </details>
+          <div class="preview-example"><figure class="media">
+  <a href="assets/mapping.webp"><img src="assets/mapping.webp" width="1452" height="1800" alt="Ingestion Studio showing the mapped clinical table, refinement controls and the transformer script" loading="lazy" decoding="async"></a>
+  <figcaption>Clinical mapping preview · Record identifiers obscured</figcaption>
+</figure></div>
+          <details><summary>Pause, resume, or manage availability</summary><p>Pause or resume at a batch boundary. Cancellation leaves partial results inactive. Use Data Management to activate or deactivate a completed dataset, or delete it when it should be removed from normal analytical views.</p></details>
+          <aside class="placeholder"><p><b>Screenshot pending</b><br>Dataset selection and upload progress</p></aside>
+        </section>
+        <section id="workspaces">
+          <h2>Explore records and export a selection</h2>
+          <div class="pair">
+            <div><h3>Clinical</h3><p>Open the antibiogram and select organisms or antibiotics. Use available specimen, age, and ward filters. Open a culture’s related records to see its other antibiotic results.</p></div>
+            <div><h3>Surveillance</h3><p>Filter the map and trends by organism, drug, and year. Open an isolate’s related records to inspect its susceptibility and gene observations where available.</p></div>
+          </div>
+          <div class="figure-pair"><figure class="media">
+  <a href="assets/clinical.webp"><img src="assets/clinical.webp" width="1440" height="900" alt="Clinical dashboard with organism and antibiotic filters above an antibiogram" loading="lazy" decoding="async"></a>
+  <figcaption>Clinical workspace · Organism–antibiotic matrix</figcaption>
+</figure><figure class="media">
+  <a href="assets/surveillance.webp"><img src="assets/surveillance.webp" width="1600" height="1066" alt="Surveillance dashboard with geographic filters and a world map" loading="lazy" decoding="async"></a>
+  <figcaption>Surveillance workspace · Geographic resistance map</figcaption>
+</figure></div>
+          <h3>Browse Data</h3>
+          <p>Select <b>Browse Data</b>, pick a table, then use search, sorting, or column filters. Expand a row for related observations. Export filtered results or selected rows as CSV.</p>
+          <aside class="placeholder"><p><b>Screenshot pending</b><br>Raw-data filters and CSV export</p></aside>
+        </section>
+        <section id="questions">
+          <h2>Ask a question with Talk-to-Data</h2>
+          <ol class="plain-steps">
+            <li>Choose Clinical or Surveillance and enter a question. Specify the organism, antibiotic, population, or period when it matters.</li>
+            <li>Review the returned table and SQL alongside the explanation. Check that the displayed metric and filters answer your question.</li>
+            <li>Ask a follow-up in the same conversation, or open a new one when you switch topics.</li>
+          </ol>
+          <p class="example">Example: “How did ciprofloxacin resistance in <i>Escherichia coli</i> change by year?”</p>
+          <aside class="placeholder"><p><b>Screenshot pending</b><br>Talk-to-Data answer with the query, results table, and explanation</p></aside>
+        </section>
+        <section id="prediction">
+          <h2>Run a prediction</h2>
+          <p>Select Clinical or Surveillance, fill in the displayed input fields, then submit. Results are shown by active model. Administrators can control availability in Model Management.</p>
+          <figure class="media">
+  <a href="assets/prediction.webp"><img src="assets/prediction.webp" width="1600" height="1173" alt="Prediction workspace showing structured input fields and a set of model results" loading="lazy" decoding="async"></a>
+  <figcaption>Inference workspace · Structured inputs and model outputs</figcaption>
+</figure>
+        </section>
+        <section id="administration">
+          <h2>Manage datasets, templates, and access</h2>
+          <p>Use <b>Ingestion Templates</b> to review saved mappings and <b>Taxonomy Mapping</b> to manage shared reference labels. Administrators can also manage users, refresh caches, and send broadcasts when email is configured.</p>
+          <figure class="media">
+  <a href="assets/templates.webp"><img src="assets/templates.webp" width="1600" height="1013" alt="Ingestion Templates screen showing domain tabs and a template list" loading="lazy" decoding="async"></a>
+  <figcaption>Saved mapping templates by domain</figcaption>
+</figure>
+          <p><a href="docs.html#operations">See deployment and administration documentation</a>.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="31" height="31">AMR AIDE</a>
+      <div class="footer-links">
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide">Source code</a>
+        <a href="https://sourceforge.net/projects/amr-aide/">SourceForge</a>
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/LICENSE">GPL-3.0 license</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

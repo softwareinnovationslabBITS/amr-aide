@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An open-source platform for importing, exploring and querying antimicrobial resistance data.">
+  <title>AMR AIDE | Assisted Ingestion and Data Exploration</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="37" height="37">AMR AIDE</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+<a href="guide.html">User guide</a>
+<a href="docs.html">Documentation</a>
+      </nav>
+      <a class="source-link" href="https://github.com/softwareinnovationslabBITS/amr-aide">GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+<section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>AMR AIDE</h1>
+          <p class="expansion">Assisted Ingestion and<br class="wide-only"> Data Exploration</p>
+          <p>Import antimicrobial resistance (AMR) data with AI-assisted field mapping. Explore the imported records through clinical antibiograms, surveillance maps, and plain-language queries.</p>
+          <div class="actions">
+            <a class="button primary" href="guide.html">Read the user guide</a>
+            <a class="button secondary" href="docs.html#deployment">Run locally</a>
+          </div>
+        </div>
+        <div class="hero-media"><figure class="media">
+  <a href="assets/surveillance.webp"><img src="assets/surveillance.webp" width="1600" height="1066" alt="Surveillance dashboard with a world map shaded by resistance rate and filters above the map" loading="eager" fetchpriority="high" decoding="async"></a>
+  <figcaption>Surveillance workspace · Geographic resistance map</figcaption>
+</figure></div>
+      </div>
+    </section>
+    <section class="wrap section">
+      <div class="section-head">
+        <h2>From source files to analysis</h2>
+        <p>Clinical and Surveillance follow separate upload paths and use their own analytical workspaces.</p>
+      </div>
+      <div class="feature-grid">
+        <article>
+          <h3>AI Ingestion</h3>
+          <p>The application profiles the source, proposes field mappings, and previews the transformed records before import. Saved templates let teams reuse a reviewed mapping.</p>
+          <a href="guide.html#ingestion">Import a dataset</a>
+        </article>
+        <article>
+          <h3>Clinical and Surveillance</h3>
+          <p>Compare organism–antibiotic pairs, see resistance by geography or year, and inspect or export the records behind a view.</p>
+          <a href="guide.html#workspaces">Explore the workspaces</a>
+        </article>
+        <article>
+          <h3>Talk-to-Data</h3>
+          <p>Ask a question about a selected workspace. Inspect the query, the returned table, and the written explanation alongside each other.</p>
+          <a href="guide.html#questions">Ask a question</a>
+        </article>
+      </div>
+    </section>
+    <section class="section band">
+      <div class="wrap split">
+        <figure class="media">
+  <a href="assets/clinical.webp"><img src="assets/clinical.webp" width="1440" height="900" alt="Clinical dashboard with organism and antibiotic filters above an antibiogram" loading="lazy" decoding="async"></a>
+  <figcaption>Clinical workspace · Organism–antibiotic matrix</figcaption>
+</figure>
+        <div>
+          <h2>Explore clinical results</h2>
+          <p>Use the antibiogram to compare organisms and antibiotics. Filter by available specimen, age, or ward information, and open the raw-data view to inspect related culture results.</p>
+          <a class="text-link" href="docs.html#workspaces">Read about the analytical data model</a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section next">
+      <div>
+        <h2>Install and run AMR AIDE</h2>
+        <p>Deploy the application on your own host with Docker Compose. The documentation covers deployment, service configuration, and development checks.</p>
+      </div>
+      <a class="button primary" href="docs.html#deployment">Deployment guide</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="31" height="31">AMR AIDE</a>
+      <div class="footer-links">
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide">Source code</a>
+        <a href="https://sourceforge.net/projects/amr-aide/">SourceForge</a>
+        <a href="https://github.com/softwareinnovationslabBITS/amr-aide/blob/main/LICENSE">GPL-3.0 license</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
